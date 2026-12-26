@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   MP Milk — 3 Premium UI Theme Options (from Blueprint PDF)
+   01. Royal Emerald & Gold (emerald)
+   02. Midnight Sapphire & Champagne (sapphire)
+   03. Carbon Obsidian & Bronze (obsidian)
+   ============================================================ */
+:root,
+:root[data-theme="emerald"] {
+  --mp-bg: #07120e;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f2920 0%, #07120e 65%);
+  --mp-header: rgba(8, 20, 16, 0.94);
+  --mp-card: #0e1e18;
+  --mp-card-raised: #142a22;
+  --mp-input: #081510;
+  --mp-border: #1e3a30;
+  --mp-border-strong: #2d5546;
+  --mp-accent: #10b981;
+  --mp-accent-hover: #34d399;
+  --mp-accent-soft: rgba(16, 185, 129, 0.14);
+  --mp-accent-ink: #04251a;
+  --mp-gold: #f5b942;
+  --mp-gold-soft: rgba(245, 185, 66, 0.14);
+  --mp-gold-ink: #2b1d04;
+  --mp-text: #f3f7f5;
+  --mp-text-soft: #d2e0da;
+  --mp-muted: #8ea89e;
+  --mp-nav-active-bg: rgba(16, 185, 129, 0.16);
+}
+
+:root[data-theme="sapphire"] {
+  --mp-bg: #060d1c;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f2347 0%, #060d1c 65%);
+  --mp-header: rgba(8, 17, 36, 0.94);
+  --mp-card: #0c172e;
+  --mp-card-raised: #132342;
+  --mp-input: #071022;
+  --mp-border: #1f335c;
+  --mp-border-strong: #2f4b82;
+  --mp-accent: #e5c378;
+  --mp-accent-hover: #f0d394;
+  --mp-accent-soft: rgba(229, 195, 120, 0.15);
+  --mp-accent-ink: #1e1605;
+  --mp-gold: #f0cb75;
+  --mp-gold-soft: rgba(240, 203, 117, 0.15);
+  --mp-gold-ink: #1e1605;
+  --mp-text: #f2f5fb;
+  --mp-text-soft: #cdd8ec;
+  --mp-muted: #8ea2c7;
+  --mp-nav-active-bg: rgba(229, 195, 120, 0.16);
+}
+
+:root[data-theme="obsidian"] {
+  --mp-bg: #0a0a0b;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #1c1916 0%, #0a0a0b 65%);
+  --mp-header: rgba(12, 12, 14, 0.95);
+  --mp-card: #151416;
+  --mp-card-raised: #1f1d20;
+  --mp-input: #0e0e10;
+  --mp-border: #2c2825;
+  --mp-border-strong: #423931;
+  --mp-accent: #d19d57;
+  --mp-accent-hover: #e2b270;
+  --mp-accent-soft: rgba(209, 157, 87, 0.15);
+  --mp-accent-ink: #1f1406;
+  --mp-gold: #e0ad68;
+  --mp-gold-soft: rgba(224, 173, 104, 0.15);
+  --mp-gold-ink: #1f1406;
+  --mp-text: #f5f3ef;
+  --mp-text-soft: #ddd6cb;
+  --mp-muted: #a19788;
+  --mp-nav-active-bg: rgba(209, 157, 87, 0.16);
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--mp-bg);
+    color: var(--mp-text);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--mp-bg);
+    background-image: var(--mp-bg-grad);
+    background-attachment: fixed;
+    color: var(--mp-text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  input[type="date"],
+  input[type="month"] {
+    color-scheme: dark;
+  }
+}
+
+.mp-card {
+  background-color: var(--mp-card);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-card-raised {
+  background-color: var(--mp-card-raised);
+  border: 1px solid var(--mp-border-strong);
+}
+
+.mp-input {
+  background-color: var(--mp-input);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text);
+}
+
+.mp-input:focus {
+  border-color: var(--mp-accent);
+  outline: none;
+}
+
+.mp-btn-accent {
+  background-color: var(--mp-accent);
+  color: var(--mp-accent-ink);
+}
+
+.mp-btn-accent:hover {
+  background-color: var(--mp-accent-hover);
+}
+
+.mp-btn-gold {
+  background-color: var(--mp-gold);
+  color: var(--mp-gold-ink);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mp-accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mp-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mp-border-strong);
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean A4 PDF Print Layout */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-surface,
+  .print-surface * {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 6px 8px !important;
+    text-align: left !important;
+    color: #0f172a !important;
+  }
+
+  .print-table th {
+    background: #f1f5f9 !important;
+    font-weight: 600 !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

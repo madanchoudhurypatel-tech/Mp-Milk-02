@@ -1,0 +1,6 @@
+{
+  "name": "MP Milk",
+  "description": "Offline-first dairy accounting app by MP Choudhary for tracking daily Cow and Buffalo milk entries, fat rates, 10-day billing cycles, WhatsApp slips, and instant local smart reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
