@@ -53,16 +53,36 @@ export function HomeView({
   const todayISO = getTodayISO();
   const monthISO = getCurrentMonthISO();
 
+  const filteredEntries = useMemo(
+    () => (filter === 'all' ? entries : entries.filter((e) => e.animal === filter)),
+    [entries, filter]
+  );
+
+  const counts = useMemo(
+    () => ({
+      all: entries.length,
+      Cow: entries.filter((e) => e.animal === 'Cow').length,
+      Buffalo: entries.filter((e) => e.animal === 'Buffalo').length,
+    }),
+    [entries]
+  );
+
   const stats = useMemo(() => {
-    const todayItems = entries.filter((e) => e.rawDate === todayISO);
-    const monthItems = entries.filter((e) => e.rawDate.startsWith(monthISO));
-    const cow7 = getSevenDayAverage(entries, 'Cow', todayISO);
-    const buf7 = getSevenDayAverage(entries, 'Buffalo', todayISO);
-    const combinedCount = cow7.count + buf7.count;
-    const avgFat7 =
-      combinedCount > 0
-        ? round1((cow7.avgFat * cow7.count + buf7.avgFat * buf7.count) / combinedCount)
-        : 0;
+    const todayItems = filteredEntries.filter((e) => e.rawDate === todayISO);
+    const monthItems = filteredEntries.filter((e) => e.rawDate.startsWith(monthISO));
+
+    let avgFat7 = 0;
+    if (filter === 'all') {
+      const cow7 = getSevenDayAverage(entries, 'Cow', todayISO);
+      const buf7 = getSevenDayAverage(entries, 'Buffalo', todayISO);
+      const combinedCount = cow7.count + buf7.count;
+      avgFat7 =
+        combinedCount > 0
+          ? round1((cow7.avgFat * cow7.count + buf7.avgFat * buf7.count) / combinedCount)
+          : 0;
+    } else {
+      avgFat7 = getSevenDayAverage(entries, filter, todayISO).avgFat;
+    }
 
     return {
       todayLiter: round2(todayItems.reduce((s, e) => s + safeNumber(e.liter), 0)),
@@ -72,12 +92,14 @@ export function HomeView({
       avgFat7,
       todayCount: todayItems.length,
     };
-  }, [entries, todayISO, monthISO]);
+  }, [entries, filteredEntries, filter, todayISO, monthISO]);
 
-  const filteredEntries = useMemo(
-    () => (filter === 'all' ? entries : entries.filter((e) => e.animal === filter)),
-    [entries, filter]
-  );
+  const activeFilterLabel =
+    filter === 'all'
+      ? `${t.cowFilter} · ${t.buffaloFilter}`
+      : filter === 'Cow'
+      ? t.cowLabel
+      : t.buffaloLabel;
 
   const handleCopy = async (entry: MilkEntry) => {
     const msg = buildEntryWhatsAppSlip(entry, settings);
@@ -151,7 +173,47 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Primary KPI Grid — 2 big cards on mobile (Screen 2), 4 on desktop */}
+      {/* Prominent Animal Filter Toggle — All / Cow / Buffalo */}
+      <section aria-label="Filter entries by animal">
+        <div
+          className="grid grid-cols-3 gap-1.5 rounded-2xl border p-1.5"
+          style={{ backgroundColor: 'var(--mp-card)', borderColor: 'var(--mp-border)' }}
+          role="tablist"
+          aria-label="Filter by Cow or Buffalo"
+        >
+          {(['all', 'Cow', 'Buffalo'] as const).map((key) => {
+            const active = filter === key;
+            const label =
+              key === 'all' ? t.allFilter : key === 'Cow' ? t.cowFilter : t.buffaloFilter;
+            const count = counts[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(key)}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold transition-all active:scale-[0.98] whitespace-nowrap"
+                style={
+                  active
+                    ? {
+                        backgroundColor: key === 'Buffalo' ? 'var(--mp-gold)' : 'var(--mp-accent)',
+                        color: key === 'Buffalo' ? 'var(--mp-gold-ink)' : 'var(--mp-accent-ink)',
+                      }
+                    : { color: 'var(--mp-muted)' }
+                }
+              >
+                <span>{label}</span>
+                <span className="font-mono text-xs font-semibold tabular-nums opacity-85">
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Primary KPI Grid — dynamically reflects All / Cow / Buffalo filter */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <div className="mp-card rounded-2xl p-4">
           <div className="text-xs font-medium" style={{ color: 'var(--mp-muted)' }}>
@@ -208,8 +270,8 @@ export function HomeView({
           >
             {stats.avgFat7.toFixed(1)} <span className="text-sm font-medium">%</span>
           </div>
-          <div className="mt-1 text-xs" style={{ color: 'var(--mp-muted)' }}>
-            {t.cowFilter} · {t.buffaloFilter}
+          <div className="mt-1 truncate text-xs" style={{ color: 'var(--mp-muted)' }}>
+            {activeFilterLabel}
           </div>
         </div>
       </section>
@@ -222,38 +284,8 @@ export function HomeView({
               {t.recentEntries}
             </h3>
             <p className="text-xs tabular-nums" style={{ color: 'var(--mp-muted)' }}>
-              {filteredEntries.length} {t.entriesCount} · {t.developerBy}
+              {activeFilterLabel} · {filteredEntries.length} {t.entriesCount} · {t.developerBy}
             </p>
-          </div>
-
-          <div
-            className="flex items-center gap-1 rounded-xl border p-1"
-            style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)' }}
-            role="tablist"
-            aria-label="Filter entries"
-          >
-            {(['all', 'Cow', 'Buffalo'] as const).map((key) => {
-              const active = filter === key;
-              const label =
-                key === 'all' ? t.allFilter : key === 'Cow' ? t.cowFilter : t.buffaloFilter;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(key)}
-                  className="min-h-[34px] rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap"
-                  style={
-                    active
-                      ? { backgroundColor: 'var(--mp-card-raised)', color: 'var(--mp-accent)' }
-                      : { color: 'var(--mp-muted)' }
-                  }
-                >
-                  {label}
-                </button>
-              );
-            })}
           </div>
         </div>
 
