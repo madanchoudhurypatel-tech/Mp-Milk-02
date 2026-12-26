@@ -43,9 +43,10 @@ function openDB(): Promise<IDBDatabase | null> {
 
 function normalizeEntry(raw: Partial<MilkEntry> & Record<string, unknown>): MilkEntry | null {
   const rawDate = typeof raw.rawDate === 'string' ? raw.rawDate : '';
-  const liter = safeNumber(raw.liter, 0);
-  const fat = safeNumber(raw.fat, 0);
-  if (!rawDate || liter <= 0 || fat <= 0) return null;
+  const isHoliday = Boolean(raw.isHoliday);
+  const liter = Math.max(0, safeNumber(raw.liter, 0));
+  const fat = Math.max(0, safeNumber(raw.fat, 0));
+  if (!rawDate || (!isHoliday && (liter <= 0 || fat <= 0))) return null;
 
   const animalStr = String(raw.animal ?? 'Cow');
   const animal = animalStr.toLowerCase().includes('buff') || animalStr.toLowerCase().includes('bhains')
@@ -81,6 +82,8 @@ function normalizeEntry(raw: Partial<MilkEntry> & Record<string, unknown>): Milk
     rate,
     total,
     slabLabel: typeof raw.slabLabel === 'string' ? raw.slabLabel : undefined,
+    verified: Boolean(raw.verified),
+    isHoliday: Boolean(raw.isHoliday),
     createdAt: safeNumber(raw.createdAt, Date.now()),
   };
 }
@@ -90,9 +93,18 @@ function normalizeSettings(raw: Partial<AppSettings> & Record<string, unknown>):
     typeof raw.farmer === 'string' && raw.farmer.trim()
       ? raw.farmer.trim()
       : DEFAULT_SETTINGS.farmer;
-  const lang = raw.lang === 'hi' ? 'hi' : 'en';
+  const dairyName =
+    typeof raw.dairyName === 'string' && raw.dairyName.trim()
+      ? raw.dairyName.trim()
+      : DEFAULT_SETTINGS.dairyName;
+  const farmerPhoto = typeof raw.farmerPhoto === 'string' ? raw.farmerPhoto : '';
+  const lang = raw.lang === 'en' ? 'en' : 'hi';
+  const rateMode =
+    raw.rateMode === 'fat_snf' || raw.rateMode === 'fixed' ? raw.rateMode : 'auto';
   const cowBase = Math.max(0, safeNumber(raw.cowBase, DEFAULT_SETTINGS.cowBase));
   const cowMult = Math.max(0, safeNumber(raw.cowMult, DEFAULT_SETTINGS.cowMult));
+  const cowFixedRate = Math.max(0, safeNumber(raw.cowFixedRate, DEFAULT_SETTINGS.cowFixedRate));
+  const bufFixedRate = Math.max(0, safeNumber(raw.bufFixedRate, DEFAULT_SETTINGS.bufFixedRate));
 
   let buffaloSlabs = DEFAULT_BUFFALO_SLABS;
   if (Array.isArray(raw.buffaloSlabs) && raw.buffaloSlabs.length === 3) {
@@ -119,14 +131,6 @@ function normalizeSettings(raw: Partial<AppSettings> & Record<string, unknown>):
         multiplier: Math.max(0, safeNumber(raw.buffaloSlabs[2].multiplier, 7.2)),
       },
     ];
-  } else if (raw.bufBase !== undefined || raw.bufMult !== undefined) {
-    const legacyBase = Math.max(0, safeNumber(raw.bufBase, 22));
-    const legacyMult = Math.max(0, safeNumber(raw.bufMult, 6.5));
-    buffaloSlabs = [
-      { id: 1, label: 'Slab 1', maxFat: 5.5, base: legacyBase, multiplier: Math.max(0, round2(legacyMult - 0.5)) },
-      { id: 2, label: 'Slab 2', maxFat: 7.5, base: legacyBase, multiplier: legacyMult },
-      { id: 3, label: 'Slab 3', maxFat: null, base: legacyBase, multiplier: round2(legacyMult + 0.7) },
-    ];
   }
 
   const theme =
@@ -134,14 +138,25 @@ function normalizeSettings(raw: Partial<AppSettings> & Record<string, unknown>):
 
   return {
     farmer,
+    dairyName,
+    farmerPhoto,
     lang,
     theme,
     hasCompletedSetup: Boolean(raw.hasCompletedSetup),
+    rateMode,
     cowBase,
     cowMult,
+    cowFixedRate,
+    bufFixedRate,
     buffaloSlabs,
     voiceGreetingEnabled:
       typeof raw.voiceGreetingEnabled === 'boolean' ? raw.voiceGreetingEnabled : true,
+    morningReminder:
+      typeof raw.morningReminder === 'string' && raw.morningReminder ? raw.morningReminder : '07:00',
+    eveningReminder:
+      typeof raw.eveningReminder === 'string' && raw.eveningReminder ? raw.eveningReminder : '18:30',
+    remindersEnabled:
+      typeof raw.remindersEnabled === 'boolean' ? raw.remindersEnabled : true,
     offlineModelStatus:
       raw.offlineModelStatus === 'ready' ? 'ready' : 'not_downloaded',
     offlineModelProgress: raw.offlineModelStatus === 'ready' ? 100 : 0,

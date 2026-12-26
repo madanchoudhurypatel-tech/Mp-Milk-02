@@ -6,7 +6,9 @@ export type ShiftType = 'Morning' | 'Evening';
 
 export type AnimalType = 'Cow' | 'Buffalo';
 
-export type TabId = 'home' | 'add' | 'reports' | 'ai' | 'settings';
+export type RateMode = 'auto' | 'fat_snf' | 'fixed';
+
+export type TabId = 'home' | 'hisab' | 'calc' | 'account';
 
 export interface MilkEntry {
   id: string;
@@ -21,13 +23,15 @@ export interface MilkEntry {
   rate: number;
   total: number;
   slabLabel?: string;
+  verified?: boolean;
+  isHoliday?: boolean; // छुट्टी - दूध नहीं गया
   createdAt: number;
 }
 
 export interface BuffaloSlab {
   id: 1 | 2 | 3;
   label: string;
-  maxFat: number | null; // null means open-ended (above previous slab)
+  maxFat: number | null;
   base: number;
   multiplier: number;
 }
@@ -36,13 +40,21 @@ export type OfflineModelStatus = 'not_downloaded' | 'downloading' | 'ready';
 
 export interface AppSettings {
   farmer: string;
+  dairyName: string;
+  farmerPhoto?: string; // optional base64 local photo
   lang: Language;
   theme: ThemeId;
   hasCompletedSetup: boolean;
+  rateMode: RateMode;
   cowBase: number;
   cowMult: number;
+  cowFixedRate: number;
+  bufFixedRate: number;
   buffaloSlabs: [BuffaloSlab, BuffaloSlab, BuffaloSlab];
   voiceGreetingEnabled: boolean;
+  morningReminder: string; // HH:MM
+  eveningReminder: string; // HH:MM
+  remindersEnabled: boolean;
   offlineModelStatus: OfflineModelStatus;
   offlineModelProgress: number;
   localLlmEnabled: boolean;
@@ -100,13 +112,21 @@ export const DEFAULT_BUFFALO_SLABS: [BuffaloSlab, BuffaloSlab, BuffaloSlab] = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   farmer: 'Madan Patel',
-  lang: 'en',
+  dairyName: 'MP Dairy (Local)',
+  farmerPhoto: '',
+  lang: 'hi',
   theme: 'emerald',
   hasCompletedSetup: false,
+  rateMode: 'auto',
   cowBase: 22.0,
   cowMult: 4.7,
+  cowFixedRate: 45.0,
+  bufFixedRate: 62.0,
   buffaloSlabs: DEFAULT_BUFFALO_SLABS,
   voiceGreetingEnabled: true,
+  morningReminder: '07:00',
+  eveningReminder: '18:30',
+  remindersEnabled: true,
   offlineModelStatus: 'not_downloaded',
   offlineModelProgress: 0,
   localLlmEnabled: false,

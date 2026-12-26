@@ -10,39 +10,66 @@ import type {
 import { addDaysToISO, round1, round2, safeNumber } from './formatters';
 
 /**
- * Computes rate per liter safely.
- * - Cow: cowBase + (fat * cowMult) [Default: ₹22.00 + (Fat × 4.70)]
- * - Buffalo: 3-slab fat rate formula editable in Settings.
+ * Computes rate per liter safely according to active rateMode:
+ * - 'auto': Cow = cowBase + Fat * cowMult | Buffalo = 3-slab fat formula
+ * - 'fat_snf': Base + Fat multiplier + optional SNF bonus relative to standard 8.5%
+ * - 'fixed': Fixed per-liter rate for Cow / Buffalo
  */
 export function calculateRate(
   animal: AnimalType,
   fatInput: number,
-  settings: AppSettings
+  settings: AppSettings,
+  snfInput?: number | 'N/A'
 ): RateCalculationResult {
   const fat = safeNumber(fatInput, 0);
+
+  if (settings.rateMode === 'fixed') {
+    const fixed =
+      animal === 'Cow'
+        ? Math.max(0, safeNumber(settings.cowFixedRate, 45))
+        : Math.max(0, safeNumber(settings.bufFixedRate, 62));
+    return {
+      rate: round2(fixed),
+      base: fixed,
+      multiplier: 0,
+      slabLabel: `Fixed Rate: ₹${fixed.toFixed(2)}/L`,
+    };
+  }
+
   if (fat <= 0) {
     return { rate: 0, base: 0, multiplier: 0, slabLabel: '' };
   }
 
+  const snfNum =
+    snfInput !== undefined && snfInput !== 'N/A' && Number.isFinite(safeNumber(snfInput, NaN))
+      ? safeNumber(snfInput, 0)
+      : 0;
+  const snfBonus =
+    settings.rateMode === 'fat_snf' && snfNum > 0
+      ? round2((snfNum - 8.5) * 1.5)
+      : 0;
+
   if (animal === 'Cow') {
     const base = Math.max(0, safeNumber(settings.cowBase, 22));
     const mult = Math.max(0, safeNumber(settings.cowMult, 4.7));
+    const rawRate = Math.max(0, base + fat * mult + snfBonus);
     return {
-      rate: round2(base + fat * mult),
+      rate: round2(rawRate),
       base,
       multiplier: mult,
-      slabLabel: `₹${base.toFixed(2)} + (Fat × ${mult.toFixed(2)})`,
+      slabLabel:
+        snfBonus !== 0
+          ? `₹${base.toFixed(2)} + Fat×${mult.toFixed(2)} ${snfBonus >= 0 ? '+' : ''}₹${snfBonus.toFixed(2)} SNF`
+          : `₹${base.toFixed(2)} + (Fat × ${mult.toFixed(2)})`,
     };
   }
 
-  // Buffalo 3-slab evaluation
   const slabs = [...settings.buffaloSlabs];
   const s1Max = safeNumber(slabs[0].maxFat, 5.5);
   const s2Max = Math.max(s1Max + 0.1, safeNumber(slabs[1].maxFat, 7.5));
 
   let active = slabs[2];
   let slabRange = `>${s2Max.toFixed(1)}%`;
-
   if (fat <= s1Max) {
     active = slabs[0];
     slabRange = `≤${s1Max.toFixed(1)}%`;
@@ -53,12 +80,15 @@ export function calculateRate(
 
   const base = Math.max(0, safeNumber(active.base, 22));
   const mult = Math.max(0, safeNumber(active.multiplier, 6.5));
+  const rawRate = Math.max(0, base + fat * mult + snfBonus);
 
   return {
-    rate: round2(base + fat * mult),
+    rate: round2(rawRate),
     base,
     multiplier: mult,
-    slabLabel: `${active.label} (${slabRange}): ₹${base.toFixed(2)} + (Fat × ${mult.toFixed(2)})`,
+    slabLabel: `${active.label} (${slabRange}): ₹${base.toFixed(2)} + Fat×${mult.toFixed(2)}${
+      snfBonus !== 0 ? ` ${snfBonus >= 0 ? '+' : ''}₹${snfBonus.toFixed(2)} SNF` : ''
+    }`,
   };
 }
 
@@ -78,10 +108,6 @@ export function findDuplicateEntry(
   );
 }
 
-/**
- * Checks if entered Liter or Fat deviates heavily from the last 7 days' average
- * for the same animal.
- */
 export function checkUnusualEntry(
   entries: MilkEntry[],
   animal: AnimalType,
@@ -99,13 +125,14 @@ export function checkUnusualEntry(
   const cutoffISO = addDaysToISO(rawDate, -7);
   const recentSameAnimal = entries.filter(
     (e) =>
+      !e.isHoliday &&
+      e.liter > 0 &&
       e.animal === animal &&
       e.rawDate >= cutoffISO &&
       e.rawDate <= rawDate &&
       (excludeId ? e.id !== excludeId : true)
   );
 
-  // Need at least 2 entries to establish a sensible baseline average
   if (recentSameAnimal.length < 2) {
     return { isUnusual: false, reasons: [], sampleCount: recentSameAnimal.length };
   }
@@ -118,36 +145,19 @@ export function checkUnusualEntry(
     recentSameAnimal.length;
 
   const reasons: UnusualAlertResult['reasons'] = [];
-
   if (avgLiter > 0) {
     const literPct = ((liter - avgLiter) / avgLiter) * 100;
     if (Math.abs(literPct) >= 35 && Math.abs(liter - avgLiter) >= 1.5) {
-      reasons.push({
-        field: 'liter',
-        avg: round2(avgLiter),
-        current: round2(liter),
-        pctDiff: Math.round(literPct),
-      });
+      reasons.push({ field: 'liter', avg: round2(avgLiter), current: round2(liter), pctDiff: Math.round(literPct) });
     }
   }
-
   if (avgFat > 0) {
     const fatPct = ((fat - avgFat) / avgFat) * 100;
     if (Math.abs(fatPct) >= 20 || Math.abs(fat - avgFat) >= 1.2) {
-      reasons.push({
-        field: 'fat',
-        avg: round1(avgFat),
-        current: round1(fat),
-        pctDiff: Math.round(fatPct),
-      });
+      reasons.push({ field: 'fat', avg: round1(avgFat), current: round1(fat), pctDiff: Math.round(fatPct) });
     }
   }
-
-  return {
-    isUnusual: reasons.length > 0,
-    reasons,
-    sampleCount: recentSameAnimal.length,
-  };
+  return { isUnusual: reasons.length > 0, reasons, sampleCount: recentSameAnimal.length };
 }
 
 export function buildBillingCycles(
@@ -169,13 +179,7 @@ export function buildBillingCycles(
   }> = [
     { key: '1-10', label: '01 – 10', rangeLabel: `01–10 ${mStr}/${yStr}`, daysCount: 10, items: [] },
     { key: '11-20', label: '11 – 20', rangeLabel: `11–20 ${mStr}/${yStr}`, daysCount: 10, items: [] },
-    {
-      key: '21-end',
-      label: `21 – ${lastDay}`,
-      rangeLabel: `21–${lastDay} ${mStr}/${yStr}`,
-      daysCount: lastDay - 20,
-      items: [],
-    },
+    { key: '21-end', label: `21 – ${lastDay}`, rangeLabel: `21–${lastDay} ${mStr}/${yStr}`, daysCount: lastDay - 20, items: [] },
   ];
 
   monthEntries.forEach((e) => {
@@ -186,14 +190,15 @@ export function buildBillingCycles(
   });
 
   return buckets.map((b) => {
-    const totalLiter = round2(b.items.reduce((s, e) => s + safeNumber(e.liter), 0));
-    const totalAmount = round2(b.items.reduce((s, e) => s + safeNumber(e.total), 0));
-    const avgFat = b.items.length
-      ? round1(b.items.reduce((s, e) => s + safeNumber(e.fat), 0) / b.items.length)
+    const activeItems = b.items.filter((e) => !e.isHoliday && e.liter > 0);
+    const totalLiter = round2(activeItems.reduce((s, e) => s + safeNumber(e.liter), 0));
+    const totalAmount = round2(activeItems.reduce((s, e) => s + safeNumber(e.total), 0));
+    const avgFat = activeItems.length
+      ? round1(activeItems.reduce((s, e) => s + safeNumber(e.fat), 0) / activeItems.length)
       : 0;
     const avgRate = totalLiter > 0 ? round2(totalAmount / totalLiter) : 0;
-    const cowItems = b.items.filter((e) => e.animal === 'Cow');
-    const bufItems = b.items.filter((e) => e.animal === 'Buffalo');
+    const cowItems = activeItems.filter((e) => e.animal === 'Cow');
+    const bufItems = activeItems.filter((e) => e.animal === 'Buffalo');
 
     return {
       key: b.key,
@@ -228,24 +233,12 @@ export function getLastSixMonthsStats(entries: MilkEntry[], lang: 'en' | 'hi') {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const label = d.toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short' });
-    const list = entries.filter((e) => e.rawDate && e.rawDate.startsWith(key));
-    const cowTotal = round2(
-      list.filter((e) => e.animal === 'Cow').reduce((s, e) => s + safeNumber(e.total), 0)
-    );
-    const buffaloTotal = round2(
-      list.filter((e) => e.animal === 'Buffalo').reduce((s, e) => s + safeNumber(e.total), 0)
-    );
+    const list = entries.filter((e) => e.rawDate && e.rawDate.startsWith(key) && !e.isHoliday);
+    const cowTotal = round2(list.filter((e) => e.animal === 'Cow').reduce((s, e) => s + safeNumber(e.total), 0));
+    const buffaloTotal = round2(list.filter((e) => e.animal === 'Buffalo').reduce((s, e) => s + safeNumber(e.total), 0));
     const liter = round2(list.reduce((s, e) => s + safeNumber(e.liter), 0));
-    months.push({
-      key,
-      label,
-      total: round2(cowTotal + buffaloTotal),
-      cowTotal,
-      buffaloTotal,
-      liter,
-    });
+    months.push({ key, label, total: round2(cowTotal + buffaloTotal), cowTotal, buffaloTotal, liter });
   }
-
   return months;
 }
 
@@ -256,14 +249,163 @@ export function getSevenDayAverage(
 ): { avgLiter: number; avgFat: number; count: number } {
   const cutoff = addDaysToISO(referenceDateISO, -7);
   const matching = entries.filter(
-    (e) => e.animal === animal && e.rawDate >= cutoff && e.rawDate <= referenceDateISO
+    (e) => !e.isHoliday && e.liter > 0 && e.animal === animal && e.rawDate >= cutoff && e.rawDate <= referenceDateISO
   );
   if (!matching.length) return { avgLiter: 0, avgFat: 0, count: 0 };
-  const avgLiter = round2(
-    matching.reduce((s, e) => s + safeNumber(e.liter), 0) / matching.length
-  );
-  const avgFat = round1(
-    matching.reduce((s, e) => s + safeNumber(e.fat), 0) / matching.length
-  );
-  return { avgLiter, avgFat, count: matching.length };
+  return {
+    avgLiter: round2(matching.reduce((s, e) => s + safeNumber(e.liter), 0) / matching.length),
+    avgFat: round1(matching.reduce((s, e) => s + safeNumber(e.fat), 0) / matching.length),
+    count: matching.length,
+  };
 }
+
+export function getDailyStreak(entries: MilkEntry[], todayISO: string): number {
+  const uniqueDates = new Set(entries.filter((e) => !e.isHoliday && e.liter > 0).map((e) => e.rawDate));
+  if (uniqueDates.size === 0) return 0;
+
+  let streak = 0;
+  let cursor = uniqueDates.has(todayISO) ? todayISO : addDaysToISO(todayISO, -1);
+  while (uniqueDates.has(cursor)) {
+    streak += 1;
+    cursor = addDaysToISO(cursor, -1);
+    if (streak > 3650) break;
+  }
+  return streak;
+}
+
+export function getTenDayDelta(entries: MilkEntry[], todayISO: string): number {
+  const startCurrent = addDaysToISO(todayISO, -9);
+  const endPrev = addDaysToISO(todayISO, -10);
+  const startPrev = addDaysToISO(todayISO, -19);
+
+  const curL = entries
+    .filter((e) => !e.isHoliday && e.rawDate >= startCurrent && e.rawDate <= todayISO)
+    .reduce((s, e) => s + safeNumber(e.liter), 0);
+  const prevL = entries
+    .filter((e) => !e.isHoliday && e.rawDate >= startPrev && e.rawDate <= endPrev)
+    .reduce((s, e) => s + safeNumber(e.liter), 0);
+
+  return round1(curL - prevL);
+}
+
+/**
+ * Given a real daily rate paid by the dairy (₹/L) and Fat %, calculates the exact
+ * fat multiplier for the animal's base rate so future entries auto-match.
+ */
+export function computeMultiplierForActualRate(
+  actualRate: number,
+  fat: number,
+  base: number
+): number {
+  const safeRate = safeNumber(actualRate, 0);
+  const safeFat = safeNumber(fat, 0);
+  const safeBase = Math.max(0, safeNumber(base, 22));
+  if (safeRate <= 0 || safeFat <= 0) return 0;
+  return Math.max(0.5, round2((safeRate - safeBase) / safeFat));
+}
+
+/**
+ * Scans an array of saved MilkEntries and auto-tunes Cow multiplier & Buffalo 3-slab
+ * multipliers based on the actual recorded per-liter rates in each fat slab.
+ */
+export function autoCalibrateSlabsFromEntries(
+  entries: MilkEntry[],
+  settings: AppSettings
+): { nextSettings: AppSettings; updatedLabels: string[] } {
+  const updatedLabels: string[] = [];
+  const nextSlabs: AppSettings['buffaloSlabs'] = [
+    { ...settings.buffaloSlabs[0] },
+    { ...settings.buffaloSlabs[1] },
+    { ...settings.buffaloSlabs[2] },
+  ];
+
+  // Auto-calibrate Cow multiplier from last 15 valid cow entries
+  const cowEntries = entries
+    .filter((e) => !e.isHoliday && e.animal === 'Cow' && e.fat > 0 && e.rate > 0)
+    .slice(0, 15);
+  let nextCowMult = settings.cowMult;
+  if (cowEntries.length > 0) {
+    const avgMult =
+      cowEntries.reduce(
+        (s, e) => s + computeMultiplierForActualRate(e.rate, e.fat, settings.cowBase),
+        0
+      ) / cowEntries.length;
+    if (Number.isFinite(avgMult) && avgMult > 0) {
+      nextCowMult = round2(avgMult);
+      updatedLabels.push(`Cow (×${nextCowMult.toFixed(2)})`);
+    }
+  }
+
+  // Auto-calibrate Buffalo 3 slabs from matching fat ranges
+  const s1Max = safeNumber(nextSlabs[0].maxFat, 5.5);
+  const s2Max = Math.max(s1Max + 0.1, safeNumber(nextSlabs[1].maxFat, 7.5));
+  const bufEntries = entries.filter(
+    (e) => !e.isHoliday && e.animal === 'Buffalo' && e.fat > 0 && e.rate > 0
+  );
+
+  const slabBuckets: [MilkEntry[], MilkEntry[], MilkEntry[]] = [[], [], []];
+  bufEntries.forEach((e) => {
+    if (e.fat <= s1Max) slabBuckets[0].push(e);
+    else if (e.fat <= s2Max) slabBuckets[1].push(e);
+    else slabBuckets[2].push(e);
+  });
+
+  ([0, 1, 2] as const).forEach((idx) => {
+    const list = slabBuckets[idx].slice(0, 15);
+    if (list.length > 0) {
+      const avgMult =
+        list.reduce(
+          (s, e) => s + computeMultiplierForActualRate(e.rate, e.fat, nextSlabs[idx].base),
+          0
+        ) / list.length;
+      if (Number.isFinite(avgMult) && avgMult > 0) {
+        nextSlabs[idx] = { ...nextSlabs[idx], multiplier: round2(avgMult) };
+        updatedLabels.push(`${nextSlabs[idx].label} (×${round2(avgMult).toFixed(2)})`);
+      }
+    }
+  });
+
+  return {
+    nextSettings: {
+      ...settings,
+      cowMult: nextCowMult,
+      buffaloSlabs: nextSlabs,
+    },
+    updatedLabels,
+  };
+}
+
+/**
+ * Returns updated settings after learning today's actual rate paid for a single entry.
+ */
+export function applyAutoSlabFromEntry(
+  animal: AnimalType,
+  fat: number,
+  actualRate: number,
+  settings: AppSettings
+): { nextSettings: AppSettings; label: string } {
+  if (animal === 'Cow') {
+    const newMult = computeMultiplierForActualRate(actualRate, fat, settings.cowBase);
+    return {
+      nextSettings: { ...settings, cowMult: newMult },
+      label: `Cow: ₹${settings.cowBase.toFixed(2)} + Fat×${newMult.toFixed(2)}`,
+    };
+  }
+
+  const nextSlabs: AppSettings['buffaloSlabs'] = [
+    { ...settings.buffaloSlabs[0] },
+    { ...settings.buffaloSlabs[1] },
+    { ...settings.buffaloSlabs[2] },
+  ];
+  const s1Max = safeNumber(nextSlabs[0].maxFat, 5.5);
+  const s2Max = Math.max(s1Max + 0.1, safeNumber(nextSlabs[1].maxFat, 7.5));
+  const idx: 0 | 1 | 2 = fat <= s1Max ? 0 : fat <= s2Max ? 1 : 2;
+  const newMult = computeMultiplierForActualRate(actualRate, fat, nextSlabs[idx].base);
+  nextSlabs[idx] = { ...nextSlabs[idx], multiplier: newMult };
+
+  return {
+    nextSettings: { ...settings, buffaloSlabs: nextSlabs },
+    label: `Buffalo ${nextSlabs[idx].label}: ₹${nextSlabs[idx].base.toFixed(2)} + Fat×${newMult.toFixed(2)}`,
+  };
+}
+

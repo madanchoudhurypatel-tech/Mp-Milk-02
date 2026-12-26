@@ -3,76 +3,82 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   MP Milk — 3 Premium UI Theme Options (from Blueprint PDF)
-   01. Royal Emerald & Gold (emerald)
-   02. Midnight Sapphire & Champagne (sapphire)
-   03. Carbon Obsidian & Bronze (obsidian)
+   MP Milk — Video-matched Deep Forest & Gold Foil Theme System
+   01. Royal Emerald & Gold (default — matches screen recording)
+   02. Midnight Sapphire & Champagne
+   03. Carbon Obsidian & Bronze
    ============================================================ */
 :root,
 :root[data-theme="emerald"] {
-  --mp-bg: #07120e;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f2920 0%, #07120e 65%);
-  --mp-header: rgba(8, 20, 16, 0.94);
-  --mp-card: #0e1e18;
-  --mp-card-raised: #142a22;
-  --mp-input: #081510;
-  --mp-border: #1e3a30;
-  --mp-border-strong: #2d5546;
+  --mp-bg: #05110d;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0d2a1f 0%, #05110d 62%);
+  --mp-header: #061812;
+  --mp-card: #0b2019;
+  --mp-card-raised: #112d23;
+  --mp-input: #061611;
+  --mp-border: #1b4335;
+  --mp-border-strong: #2b644e;
+  --mp-gold-border: rgba(245, 200, 66, 0.42);
   --mp-accent: #10b981;
   --mp-accent-hover: #34d399;
-  --mp-accent-soft: rgba(16, 185, 129, 0.14);
-  --mp-accent-ink: #04251a;
-  --mp-gold: #f5b942;
-  --mp-gold-soft: rgba(245, 185, 66, 0.14);
-  --mp-gold-ink: #2b1d04;
-  --mp-text: #f3f7f5;
-  --mp-text-soft: #d2e0da;
-  --mp-muted: #8ea89e;
-  --mp-nav-active-bg: rgba(16, 185, 129, 0.16);
+  --mp-accent-soft: rgba(16, 185, 129, 0.16);
+  --mp-accent-ink: #032117;
+  --mp-gold: #f5c842;
+  --mp-gold-grad: linear-gradient(90deg, #f7cf4c 0%, #e0a319 100%);
+  --mp-gold-soft: rgba(245, 200, 66, 0.16);
+  --mp-gold-ink: #1e1502;
+  --mp-text: #f3f8f6;
+  --mp-text-soft: #cde0d8;
+  --mp-muted: #84a498;
+  --mp-nav-active-bg: rgba(245, 200, 66, 0.14);
 }
 
 :root[data-theme="sapphire"] {
-  --mp-bg: #060d1c;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f2347 0%, #060d1c 65%);
-  --mp-header: rgba(8, 17, 36, 0.94);
-  --mp-card: #0c172e;
-  --mp-card-raised: #132342;
-  --mp-input: #071022;
-  --mp-border: #1f335c;
-  --mp-border-strong: #2f4b82;
-  --mp-accent: #e5c378;
-  --mp-accent-hover: #f0d394;
-  --mp-accent-soft: rgba(229, 195, 120, 0.15);
-  --mp-accent-ink: #1e1605;
+  --mp-bg: #050c1b;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f244a 0%, #050c1b 65%);
+  --mp-header: #071226;
+  --mp-card: #0c1830;
+  --mp-card-raised: #132548;
+  --mp-input: #060f20;
+  --mp-border: #1d3560;
+  --mp-border-strong: #2e4e87;
+  --mp-gold-border: rgba(240, 203, 117, 0.42);
+  --mp-accent: #38bdf8;
+  --mp-accent-hover: #7dd3fc;
+  --mp-accent-soft: rgba(56, 189, 248, 0.15);
+  --mp-accent-ink: #051c2c;
   --mp-gold: #f0cb75;
+  --mp-gold-grad: linear-gradient(90deg, #f5d892 0%, #d4a64a 100%);
   --mp-gold-soft: rgba(240, 203, 117, 0.15);
-  --mp-gold-ink: #1e1605;
-  --mp-text: #f2f5fb;
-  --mp-text-soft: #cdd8ec;
-  --mp-muted: #8ea2c7;
-  --mp-nav-active-bg: rgba(229, 195, 120, 0.16);
+  --mp-gold-ink: #1f1604;
+  --mp-text: #f2f6fc;
+  --mp-text-soft: #cddaf0;
+  --mp-muted: #8ba2c9;
+  --mp-nav-active-bg: rgba(240, 203, 117, 0.14);
 }
 
 :root[data-theme="obsidian"] {
-  --mp-bg: #0a0a0b;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #1c1916 0%, #0a0a0b 65%);
-  --mp-header: rgba(12, 12, 14, 0.95);
+  --mp-bg: #09090b;
+  --mp-bg-grad: radial-gradient(circle at 50% 0%, #1f1b17 0%, #09090b 65%);
+  --mp-header: #0d0d0f;
   --mp-card: #151416;
-  --mp-card-raised: #1f1d20;
-  --mp-input: #0e0e10;
-  --mp-border: #2c2825;
-  --mp-border-strong: #423931;
-  --mp-accent: #d19d57;
-  --mp-accent-hover: #e2b270;
-  --mp-accent-soft: rgba(209, 157, 87, 0.15);
-  --mp-accent-ink: #1f1406;
+  --mp-card-raised: #211e1b;
+  --mp-input: #0d0d0e;
+  --mp-border: #2e2924;
+  --mp-border-strong: #463c32;
+  --mp-gold-border: rgba(224, 173, 104, 0.42);
+  --mp-accent: #10b981;
+  --mp-accent-hover: #34d399;
+  --mp-accent-soft: rgba(16, 185, 129, 0.15);
+  --mp-accent-ink: #032117;
   --mp-gold: #e0ad68;
+  --mp-gold-grad: linear-gradient(90deg, #e9bc7d 0%, #c48e44 100%);
   --mp-gold-soft: rgba(224, 173, 104, 0.15);
-  --mp-gold-ink: #1f1406;
-  --mp-text: #f5f3ef;
-  --mp-text-soft: #ddd6cb;
-  --mp-muted: #a19788;
-  --mp-nav-active-bg: rgba(209, 157, 87, 0.16);
+  --mp-gold-ink: #1e1305;
+  --mp-text: #f6f3ee;
+  --mp-text-soft: #ddd5c9;
+  --mp-muted: #a19686;
+  --mp-nav-active-bg: rgba(224, 173, 104, 0.14);
 }
 
 @theme {
@@ -108,7 +114,8 @@
   }
 
   input[type="date"],
-  input[type="month"] {
+  input[type="month"],
+  input[type="time"] {
     color-scheme: dark;
   }
 }
@@ -116,6 +123,11 @@
 .mp-card {
   background-color: var(--mp-card);
   border: 1px solid var(--mp-border);
+}
+
+.mp-card-gold {
+  background-color: var(--mp-card);
+  border: 1px solid var(--mp-gold-border);
 }
 
 .mp-card-raised {
@@ -130,7 +142,7 @@
 }
 
 .mp-input:focus {
-  border-color: var(--mp-accent);
+  border-color: var(--mp-gold);
   outline: none;
 }
 
@@ -144,8 +156,12 @@
 }
 
 .mp-btn-gold {
-  background-color: var(--mp-gold);
+  background: var(--mp-gold-grad);
   color: var(--mp-gold-ink);
+}
+
+.mp-btn-gold:hover {
+  filter: brightness(1.06);
 }
 
 .tabular-nums {
@@ -157,7 +173,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--mp-accent);
+  outline: 2px solid var(--mp-gold);
   outline-offset: 2px;
 }
 
@@ -172,14 +188,26 @@
   background: var(--mp-border);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--mp-border-strong);
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes progressFill {
+  0% {
+    width: 12%;
+  }
+  100% {
+    width: 100%;
+  }
 }
 
 @keyframes sheetSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -187,20 +215,40 @@
   }
 }
 
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 2.4s linear infinite;
+}
+
+.animate-progress-fill {
+  animation: progressFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-sheet-up {
   animation: sheetSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-drawer-in {
+  animation: drawerIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-sheet-up {
+  .animate-spin-slow,
+  .animate-progress-fill,
+  .animate-sheet-up,
+  .animate-drawer-in {
     animation: none;
-  }
-  * {
-    transition-duration: 0.01ms !important;
   }
 }
 
-/* Clean A4 PDF Print Layout */
 @media print {
   @page {
     size: A4 portrait;

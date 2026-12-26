@@ -1,4 +1,4 @@
-import { Bot, Mic, MicOff, Send, Trash2 } from 'lucide-react';
+import { Bot, Mic, MicOff, Paperclip, Send, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { querySmartAssistant } from '../lib/assistant';
 import { getNowTime12 } from '../lib/formatters';
@@ -8,6 +8,8 @@ import type { AppSettings, ChatMessage, MilkEntry } from '../types';
 interface SmartAIViewProps {
   entries: MilkEntry[];
   settings: AppSettings;
+  onAttachMedia?: (file: File) => void;
+  onClose?: () => void;
 }
 
 interface SpeechRecognitionInstance {
@@ -20,7 +22,7 @@ interface SpeechRecognitionInstance {
   stop: () => void;
 }
 
-export function SmartAIView({ entries, settings }: SmartAIViewProps) {
+export function SmartAIView({ entries, settings, onAttachMedia, onClose }: SmartAIViewProps) {
   const t = getCopy(settings.lang);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
@@ -36,6 +38,7 @@ export function SmartAIView({ entries, settings }: SmartAIViewProps) {
   const [isListening, setIsListening] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   const recRef = useRef<SpeechRecognitionInstance | null>(null);
+  const attachRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -131,7 +134,11 @@ export function SmartAIView({ entries, settings }: SmartAIViewProps) {
     );
 
   return (
-    <div className="mp-card mx-auto flex h-[calc(100dvh-165px)] max-w-3xl flex-col rounded-2xl lg:h-[calc(100dvh-120px)]">
+    <div
+      className={`mp-card mx-auto flex max-w-3xl flex-col rounded-2xl ${
+        onClose ? 'h-full w-full' : 'h-[calc(100dvh-165px)] lg:h-[calc(100dvh-120px)]'
+      }`}
+    >
       {/* Screen 7 Header */}
       <div
         className="flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5"
@@ -153,15 +160,32 @@ export function SmartAIView({ entries, settings }: SmartAIViewProps) {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleResetChat}
-          aria-label="Reset chat"
-          className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl transition-colors"
-          style={{ color: 'var(--mp-muted)' }}
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={handleResetChat}
+            aria-label="Reset chat"
+            className="flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-xl transition-colors"
+            style={{ color: 'var(--mp-muted)' }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close AI"
+              className="flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-full border transition-colors"
+              style={{
+                backgroundColor: 'var(--mp-input)',
+                borderColor: 'var(--mp-border)',
+                color: 'var(--mp-text)',
+              }}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Messages Feed */}
@@ -236,7 +260,7 @@ export function SmartAIView({ entries, settings }: SmartAIViewProps) {
         ))}
       </div>
 
-      {/* Input Bar with Mic + Round Send Button (Screen 7) */}
+      {/* Input Bar with Attach (Photo/PDF/Video) + Mic + Round Send Button */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -245,6 +269,35 @@ export function SmartAIView({ entries, settings }: SmartAIViewProps) {
         className="flex items-center gap-2 border-t p-3 sm:px-5"
         style={{ borderColor: 'var(--mp-border)' }}
       >
+        {onAttachMedia && (
+          <>
+            <input
+              ref={attachRef}
+              type="file"
+              accept="image/*,application/pdf,video/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) onAttachMedia(file);
+              }}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => attachRef.current?.click()}
+              aria-label={settings.lang === 'hi' ? 'फोटो / PDF / वीडियो से एंट्री' : 'Scan Photo / PDF / Video'}
+              title={settings.lang === 'hi' ? 'फोटो / PDF / वीडियो से एंट्री' : 'Scan Photo / PDF / Video'}
+              className="flex min-h-[46px] min-w-[46px] shrink-0 items-center justify-center rounded-full border transition-colors hover:brightness-110"
+              style={{
+                backgroundColor: 'var(--mp-gold-soft)',
+                borderColor: 'var(--mp-gold-border)',
+                color: 'var(--mp-gold)',
+              }}
+            >
+              <Paperclip className="h-4 w-4" />
+            </button>
+          </>
+        )}
         {supportsMic && (
           <button
             type="button"
