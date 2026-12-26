@@ -16,10 +16,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI: 'true'
+
 jobs:
   build-apk:
-    name: Build Debug APK
+    name: Build MP Milk APK (Android)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -36,60 +40,132 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform 35
+      - name: Configure Android SDK (API 35)
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "::error::Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
 
-      - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+          SDKMANAGER=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          elif [ -x "$SDK_DIR/tools/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/tools/bin/sdkmanager"
+          else
+            FOUND="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            if [ -n "$FOUND" ]; then
+              SDKMANAGER="$FOUND"
+            fi
+          fi
 
-      - name: Install web dependencies
-        run: npm install --legacy-peer-deps
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Downloading Android command-line tools..."
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+
+          # Accept licenses without tripping bash pipefail on SIGPIPE from `yes`
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-android-${{ runner.os }}-cap7-${{ hashFiles('package.json') }}
+          restore-keys: |
+            gradle-android-${{ runner.os }}-cap7-
+            gradle-android-${{ runner.os }}-
+
+      - name: Install dependencies (web + Capacitor 7)
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --legacy-peer-deps --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx --no-install cap --version
 
       - name: Build web app
-        run: npm run build
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
+          test -f dist/index.html
 
-      - name: Remove reference blueprint attachments from APK bundle
-        run: rm -rf dist/assets/aistudio
-
-      - name: Install Capacitor 7 & Android platform
-        run: npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-
-      - name: Prepare Android project & sync web assets
+      - name: Generate Android project & sync assets
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android
+            npx --no-install cap add android
           fi
-          npx cap sync android
-          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+          npx --no-install cap sync android
 
-      - name: Apply MP Milk launcher icon (optional safe copy)
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "sdk.dir=$SDK_DIR" > android/local.properties
+
+          # Ensure safe Gradle heap and non-daemon CI settings
+          touch android/gradle.properties
+          if ! grep -q '^org.gradle.jvmargs=' android/gradle.properties; then
+            echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
+          fi
+          if ! grep -q '^org.gradle.daemon=' android/gradle.properties; then
+            echo "org.gradle.daemon=false" >> android/gradle.properties
+          fi
+
+          # Ensure Java 21 compatibility if variables.gradle / build.gradle exists
+          echo "--- Java & Gradle check ---"
+          java -version
+          ls -la android/
+
+      - name: Apply MP Milk launcher icon (safe optional step)
         run: |
-          if [ -f "public/pwa-512x512.png" ] && command -v convert >/dev/null 2>&1; then
-            for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
-              dir="android/app/src/main/res/${pair%%:*}"
-              size="${pair##*:}"
-              if [ -d "$dir" ]; then
-                convert public/pwa-512x512.png -resize "${size}x${size}" "$dir/ic_launcher.png" || true
-                convert public/pwa-512x512.png -resize "${size}x${size}" "$dir/ic_launcher_round.png" || true
-              fi
-            done
+          if [ -f "public/pwa-512x512.png" ]; then
+            RESIZE_CMD=""
+            if command -v magick >/dev/null 2>&1; then
+              RESIZE_CMD="magick"
+            elif command -v convert >/dev/null 2>&1; then
+              RESIZE_CMD="convert"
+            fi
+            if [ -n "$RESIZE_CMD" ]; then
+              for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+                dir="android/app/src/main/res/${pair%%:*}"
+                size="${pair##*:}"
+                if [ -d "$dir" ]; then
+                  "$RESIZE_CMD" public/pwa-512x512.png -resize "${size}x${size}" "$dir/ic_launcher.png" || true
+                  "$RESIZE_CMD" public/pwa-512x512.png -resize "${size}x${size}" "$dir/ic_launcher_round.png" || true
+                fi
+              done
+            fi
           fi
 
       - name: Build Android Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK artifact
         run: |
           mkdir -p apk-out
-          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/MP-Milk.apk
+          APK_PATH="$(find android/app/build/outputs/apk/debug -maxdepth 2 -name '*.apk' -type f | head -n 1)"
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            echo "::error::No APK file found in android/app/build/outputs/apk/debug"
+            exit 1
+          fi
+          cp "$APK_PATH" apk-out/MP-Milk.apk
           ls -lh apk-out/MP-Milk.apk
 
       - name: Upload MP-Milk.apk Artifact
@@ -97,4 +173,5 @@ jobs:
         with:
           name: MP-Milk-APK
           path: apk-out/MP-Milk.apk
+          if-no-files-found: error
           retention-days: 30
