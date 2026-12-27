@@ -2,83 +2,140 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============================================================
-   MP Milk — Video-matched Deep Forest & Gold Foil Theme System
-   01. Royal Emerald & Gold (default — matches screen recording)
-   02. Midnight Sapphire & Champagne
-   03. Carbon Obsidian & Bronze
-   ============================================================ */
+/* ==========================================================================
+   MP Milk — Industrial Digital Dairy Scale & Fat-Testing Machine Theme
+   Matte brushed dark metal / obsidian carbon chassis, beveled bezels,
+   multi-layer physical depth, recessed LCD wells, and 80ms tactile keys.
+   Themes:
+     01. emerald  — Obsidian Carbon, Brushed Emerald & Metallic Gold (default)
+     02. sapphire — Gunmetal Slate, Brushed Steel & Champagne Gold
+     03. obsidian — Raw Matte Iron, Carbon Plate & Antique Bronze
+   ========================================================================== */
 :root,
 :root[data-theme="emerald"] {
-  --mp-bg: #05110d;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0d2a1f 0%, #05110d 62%);
-  --mp-header: #061812;
-  --mp-card: #0b2019;
-  --mp-card-raised: #112d23;
-  --mp-input: #061611;
-  --mp-border: #1b4335;
-  --mp-border-strong: #2b644e;
-  --mp-gold-border: rgba(245, 200, 66, 0.42);
-  --mp-accent: #10b981;
-  --mp-accent-hover: #34d399;
-  --mp-accent-soft: rgba(16, 185, 129, 0.16);
-  --mp-accent-ink: #032117;
-  --mp-gold: #f5c842;
-  --mp-gold-grad: linear-gradient(90deg, #f7cf4c 0%, #e0a319 100%);
-  --mp-gold-soft: rgba(245, 200, 66, 0.16);
-  --mp-gold-ink: #1e1502;
-  --mp-text: #f3f8f6;
-  --mp-text-soft: #cde0d8;
-  --mp-muted: #84a498;
-  --mp-nav-active-bg: rgba(245, 200, 66, 0.14);
+  --mp-bg: #0f1211;
+  --mp-bg-top: #181d1b;
+  --mp-header: #141917;
+  --mp-card: #1a201d;
+  --mp-card-top: #212825;
+  --mp-card-bottom: #141917;
+  --mp-card-raised: #242c29;
+  --mp-input: #0a0e0c;
+  --mp-input-bottom: #0d1210;
+  --mp-border: #2c3531;
+  --mp-border-strong: #3e4b45;
+  --mp-rim-light: rgba(255, 255, 255, 0.11);
+  --mp-rim-dark: rgba(0, 0, 0, 0.72);
+  --mp-gold: #d9b25f;
+  --mp-gold-bright: #e9c97b;
+  --mp-gold-deep: #9c7a32;
+  --mp-gold-border: rgba(217, 178, 95, 0.45);
+  --mp-gold-grad: linear-gradient(180deg, #dfc075 0%, #c69a43 52%, #a87f2d 100%);
+  --mp-gold-soft: rgba(217, 178, 95, 0.13);
+  --mp-gold-ink: #171104;
+  --mp-accent: #2ea87e;
+  --mp-accent-hover: #3abc8f;
+  --mp-accent-deep: #1b6b50;
+  --mp-accent-grad: linear-gradient(180deg, #35b488 0%, #248e69 54%, #19694d 100%);
+  --mp-accent-soft: rgba(46, 168, 126, 0.14);
+  --mp-accent-ink: #041912;
+  --mp-text: #e9eeec;
+  --mp-text-soft: #c5cfcb;
+  --mp-chrome: #dce3e0;
+  --mp-muted: #93a19b;
+  --mp-lcd-emerald-bg: #0c1b15;
+  --mp-lcd-emerald-ink: #c8f1dc;
+  --mp-lcd-emerald-sub: #7fc1a2;
+  --mp-lcd-amber-bg: #1c160b;
+  --mp-lcd-amber-ink: #f6d58e;
+  --mp-lcd-amber-sub: #cca75c;
+  --mp-nav-active-bg: rgba(217, 178, 95, 0.12);
+  --mp-metal-btn: linear-gradient(180deg, #2a332f 0%, #1d2320 58%, #151a18 100%);
+  --mp-metal-btn-active: linear-gradient(180deg, #131816 0%, #1b211e 100%);
 }
 
 :root[data-theme="sapphire"] {
-  --mp-bg: #050c1b;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #0f244a 0%, #050c1b 65%);
-  --mp-header: #071226;
-  --mp-card: #0c1830;
-  --mp-card-raised: #132548;
-  --mp-input: #060f20;
-  --mp-border: #1d3560;
-  --mp-border-strong: #2e4e87;
-  --mp-gold-border: rgba(240, 203, 117, 0.42);
-  --mp-accent: #38bdf8;
-  --mp-accent-hover: #7dd3fc;
-  --mp-accent-soft: rgba(56, 189, 248, 0.15);
-  --mp-accent-ink: #051c2c;
-  --mp-gold: #f0cb75;
-  --mp-gold-grad: linear-gradient(90deg, #f5d892 0%, #d4a64a 100%);
-  --mp-gold-soft: rgba(240, 203, 117, 0.15);
-  --mp-gold-ink: #1f1604;
-  --mp-text: #f2f6fc;
-  --mp-text-soft: #cddaf0;
-  --mp-muted: #8ba2c9;
-  --mp-nav-active-bg: rgba(240, 203, 117, 0.14);
+  --mp-bg: #0f1318;
+  --mp-bg-top: #181f27;
+  --mp-header: #131920;
+  --mp-card: #1a2129;
+  --mp-card-top: #212a34;
+  --mp-card-bottom: #141a21;
+  --mp-card-raised: #242e39;
+  --mp-input: #0a0d12;
+  --mp-input-bottom: #0d1218;
+  --mp-border: #2d3845;
+  --mp-border-strong: #415061;
+  --mp-rim-light: rgba(255, 255, 255, 0.12);
+  --mp-rim-dark: rgba(0, 0, 0, 0.74);
+  --mp-gold: #dec082;
+  --mp-gold-bright: #edd39c;
+  --mp-gold-deep: #9c7f43;
+  --mp-gold-border: rgba(222, 192, 130, 0.44);
+  --mp-gold-grad: linear-gradient(180deg, #e5cc93 0%, #c8a661 52%, #a88744 100%);
+  --mp-gold-soft: rgba(222, 192, 130, 0.13);
+  --mp-gold-ink: #191306;
+  --mp-accent: #529ec7;
+  --mp-accent-hover: #6cb3d8;
+  --mp-accent-deep: #2f6c8e;
+  --mp-accent-grad: linear-gradient(180deg, #5da9d1 0%, #3d84ab 54%, #2a617e 100%);
+  --mp-accent-soft: rgba(82, 158, 199, 0.15);
+  --mp-accent-ink: #041621;
+  --mp-text: #eaf0f6;
+  --mp-text-soft: #c5d1de;
+  --mp-chrome: #dce5ee;
+  --mp-muted: #93a3b4;
+  --mp-lcd-emerald-bg: #0c171f;
+  --mp-lcd-emerald-ink: #cde7f7;
+  --mp-lcd-emerald-sub: #82b5d4;
+  --mp-lcd-amber-bg: #1d170c;
+  --mp-lcd-amber-ink: #f7dba0;
+  --mp-lcd-amber-sub: #cfb06d;
+  --mp-nav-active-bg: rgba(222, 192, 130, 0.12);
+  --mp-metal-btn: linear-gradient(180deg, #2b3540 0%, #1d252d 58%, #151b22 100%);
+  --mp-metal-btn-active: linear-gradient(180deg, #13181e 0%, #1b222a 100%);
 }
 
 :root[data-theme="obsidian"] {
-  --mp-bg: #09090b;
-  --mp-bg-grad: radial-gradient(circle at 50% 0%, #1f1b17 0%, #09090b 65%);
-  --mp-header: #0d0d0f;
-  --mp-card: #151416;
-  --mp-card-raised: #211e1b;
-  --mp-input: #0d0d0e;
-  --mp-border: #2e2924;
-  --mp-border-strong: #463c32;
-  --mp-gold-border: rgba(224, 173, 104, 0.42);
-  --mp-accent: #10b981;
-  --mp-accent-hover: #34d399;
-  --mp-accent-soft: rgba(16, 185, 129, 0.15);
-  --mp-accent-ink: #032117;
-  --mp-gold: #e0ad68;
-  --mp-gold-grad: linear-gradient(90deg, #e9bc7d 0%, #c48e44 100%);
-  --mp-gold-soft: rgba(224, 173, 104, 0.15);
-  --mp-gold-ink: #1e1305;
-  --mp-text: #f6f3ee;
-  --mp-text-soft: #ddd5c9;
-  --mp-muted: #a19686;
-  --mp-nav-active-bg: rgba(224, 173, 104, 0.14);
+  --mp-bg: #11100f;
+  --mp-bg-top: #1b1917;
+  --mp-header: #151312;
+  --mp-card: #1c1a18;
+  --mp-card-top: #24211e;
+  --mp-card-bottom: #161412;
+  --mp-card-raised: #282421;
+  --mp-input: #0c0b0a;
+  --mp-input-bottom: #100e0d;
+  --mp-border: #332e2a;
+  --mp-border-strong: #4a423c;
+  --mp-rim-light: rgba(255, 248, 238, 0.10);
+  --mp-rim-dark: rgba(0, 0, 0, 0.78);
+  --mp-gold: #cf9e61;
+  --mp-gold-bright: #e0b47c;
+  --mp-gold-deep: #8c6230;
+  --mp-gold-border: rgba(207, 158, 97, 0.45);
+  --mp-gold-grad: linear-gradient(180deg, #d8ab72 0%, #ba8649 52%, #966832 100%);
+  --mp-gold-soft: rgba(207, 158, 97, 0.14);
+  --mp-gold-ink: #1a1004;
+  --mp-accent: #359d78;
+  --mp-accent-hover: #45b38c;
+  --mp-accent-deep: #1e664d;
+  --mp-accent-grad: linear-gradient(180deg, #3dab84 0%, #2a8363 54%, #1d6048 100%);
+  --mp-accent-soft: rgba(53, 157, 120, 0.15);
+  --mp-accent-ink: #041710;
+  --mp-text: #f0ece6;
+  --mp-text-soft: #cdc5bc;
+  --mp-chrome: #e0dad2;
+  --mp-muted: #9e9489;
+  --mp-lcd-emerald-bg: #0f1a15;
+  --mp-lcd-emerald-ink: #cdecd9;
+  --mp-lcd-emerald-sub: #82b89b;
+  --mp-lcd-amber-bg: #1e160c;
+  --mp-lcd-amber-ink: #f2cda0;
+  --mp-lcd-amber-sub: #c69a63;
+  --mp-nav-active-bg: rgba(207, 158, 97, 0.13);
+  --mp-metal-btn: linear-gradient(180deg, #2d2925 0%, #201d1a 58%, #171513 100%);
+  --mp-metal-btn-active: linear-gradient(180deg, #141210 0%, #1c1917 100%);
 }
 
 @theme {
@@ -96,7 +153,17 @@
 
   body {
     background-color: var(--mp-bg);
-    background-image: var(--mp-bg-grad);
+    /* Brushed dark metal horizontal grain + subtle matte carbon noise (offline SVG URI) */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.014) 0px,
+        rgba(255, 255, 255, 0.014) 1px,
+        rgba(0, 0, 0, 0.03) 1px,
+        rgba(0, 0, 0, 0.03) 2px
+      ),
+      linear-gradient(180deg, var(--mp-bg-top) 0%, var(--mp-bg) 42%, #0a0c0b 100%);
     background-attachment: fixed;
     color: var(--mp-text);
     min-height: 100dvh;
@@ -120,48 +187,338 @@
   }
 }
 
+/* ==========================================================================
+   Machined Hardware Surface Classes
+   (Legacy .mp-* classes upgraded seamlessly so all modals/views share depth)
+   ========================================================================== */
+.hw-chassis,
 .mp-card {
   background-color: var(--mp-card);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 2px
+    ),
+    linear-gradient(180deg, var(--mp-card-top) 0%, var(--mp-card) 55%, var(--mp-card-bottom) 100%);
   border: 1px solid var(--mp-border);
+  box-shadow:
+    0 12px 26px -10px rgba(0, 0, 0, 0.85),
+    0 3px 8px -2px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 var(--mp-rim-light),
+    inset 0 -1px 0 var(--mp-rim-dark);
 }
 
+.hw-chassis-gold,
 .mp-card-gold {
   background-color: var(--mp-card);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.038'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      rgba(0, 0, 0, 0.028) 1px,
+      rgba(0, 0, 0, 0.028) 2px
+    ),
+    linear-gradient(180deg, var(--mp-card-top) 0%, var(--mp-card) 55%, var(--mp-card-bottom) 100%);
   border: 1px solid var(--mp-gold-border);
+  box-shadow:
+    0 14px 28px -10px rgba(0, 0, 0, 0.9),
+    0 4px 10px -2px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(240, 210, 140, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8);
 }
 
 .mp-card-raised {
   background-color: var(--mp-card-raised);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.08) 100%);
   border: 1px solid var(--mp-border-strong);
+  box-shadow:
+    0 6px 14px -4px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 var(--mp-rim-light),
+    inset 0 -1px 0 var(--mp-rim-dark);
 }
 
+/* Header & Footer Machined Metal Bars */
+.hw-bar {
+  background-color: var(--mp-header);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23b)' opacity='0.032'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      rgba(0, 0, 0, 0.03) 1px,
+      rgba(0, 0, 0, 0.03) 2px
+    ),
+    linear-gradient(180deg, #1d2421 0%, var(--mp-header) 100%);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 var(--mp-rim-light);
+}
+
+.hw-bar-bottom {
+  background-color: var(--mp-header);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      rgba(0, 0, 0, 0.03) 1px,
+      rgba(0, 0, 0, 0.03) 2px
+    ),
+    linear-gradient(180deg, #1b221f 0%, #0e1210 100%);
+  box-shadow:
+    0 -8px 22px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 var(--mp-rim-light);
+}
+
+/* Embossed Metallic Badge Plate */
+.hw-badge {
+  background-image: linear-gradient(180deg, #2d3632 0%, #1c2220 55%, #131716 100%);
+  border: 1px solid var(--mp-gold-border);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 232, 175, 0.34),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.85);
+}
+
+/* Recessed Metallic Bezel Well (Inputs, LCD Wells, Gauges) */
+.hw-well,
 .mp-input {
   background-color: var(--mp-input);
-  border: 1px solid var(--mp-border);
-  color: var(--mp-text);
+  background-image: linear-gradient(180deg, #070a09 0%, var(--mp-input-bottom) 100%);
+  border: 1px solid #050706;
+  color: var(--mp-chrome);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.9),
+    inset 0 1px 2px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.mp-input:focus {
+.mp-input:focus,
+.hw-well:focus-within {
   border-color: var(--mp-gold);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.9),
+    0 0 0 1px var(--mp-gold-border),
+    0 1px 0 rgba(255, 255, 255, 0.08);
   outline: none;
 }
 
-.mp-btn-accent {
-  background-color: var(--mp-accent);
-  color: var(--mp-accent-ink);
+/* Recessed Industrial Numeric Input Window */
+.hw-lcd-input {
+  background-color: #080d0b;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(180deg, #060908 0%, #0b110f 100%);
+  border: 1px solid #060807;
+  color: #e6f0ec;
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.92),
+    inset 0 1px 2px rgba(0, 0, 0, 0.98),
+    0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
-.mp-btn-accent:hover {
-  background-color: var(--mp-accent-hover);
+.hw-lcd-input:focus-within {
+  border-color: var(--mp-gold);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.92),
+    0 0 0 1px var(--mp-gold-border),
+    0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
+/* Backlit Hardware LCD Readout Panel (Amber / Emerald — matte, NO neon bloom) */
+.hw-lcd-emerald {
+  background-color: var(--mp-lcd-emerald-bg);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(200, 241, 220, 0.025) 0px,
+      rgba(200, 241, 220, 0.025) 1px,
+      rgba(0, 0, 0, 0.08) 1px,
+      rgba(0, 0, 0, 0.08) 3px
+    ),
+    linear-gradient(180deg, rgba(6, 16, 12, 0.95) 0%, var(--mp-lcd-emerald-bg) 55%, rgba(14, 34, 26, 0.95) 100%);
+  border: 1px solid #040907;
+  color: var(--mp-lcd-emerald-ink);
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(127, 193, 162, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.hw-lcd-amber {
+  background-color: var(--mp-lcd-amber-bg);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(246, 213, 142, 0.028) 0px,
+      rgba(246, 213, 142, 0.028) 1px,
+      rgba(0, 0, 0, 0.09) 1px,
+      rgba(0, 0, 0, 0.09) 3px
+    ),
+    linear-gradient(180deg, rgba(16, 12, 5, 0.96) 0%, var(--mp-lcd-amber-bg) 55%, rgba(36, 27, 12, 0.96) 100%);
+  border: 1px solid #080602;
+  color: var(--mp-lcd-amber-ink);
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(217, 178, 95, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+/* Tactile Raised Metal Button (80ms physical depress on :active) */
+.hw-btn {
+  background-image: var(--mp-metal-btn);
+  border: 1px solid var(--mp-border-strong);
+  color: var(--mp-chrome);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.65);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 80ms ease-out;
+}
+
+.hw-btn:hover {
+  filter: brightness(1.08);
+}
+
+.hw-btn:active {
+  background-image: var(--mp-metal-btn-active);
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.8),
+    inset 0 3px 6px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* Heavy 3D Raised Gold Save / Primary Button */
+.hw-btn-gold,
 .mp-btn-gold {
-  background: var(--mp-gold-grad);
+  background-image: var(--mp-gold-grad);
+  border: 1px solid #7d5d1e;
   color: var(--mp-gold-ink);
+  text-shadow: 0 1px 0 rgba(255, 240, 195, 0.45);
+  box-shadow:
+    0 6px 14px -2px rgba(0, 0, 0, 0.82),
+    0 2px 0 #705216,
+    inset 0 1px 0 rgba(255, 245, 210, 0.65),
+    inset 0 -1px 1px rgba(92, 66, 15, 0.55);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 80ms ease-out;
 }
 
+.hw-btn-gold:hover,
 .mp-btn-gold:hover {
+  filter: brightness(1.05);
+}
+
+.hw-btn-gold:active,
+.mp-btn-gold:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.85),
+    0 0 0 #705216,
+    inset 0 3px 7px rgba(70, 48, 8, 0.65),
+    inset 0 1px 1px rgba(255, 240, 195, 0.25);
+}
+
+/* Heavy 3D Raised Brushed Emerald Action Button */
+.hw-btn-emerald,
+.mp-btn-accent {
+  background-image: var(--mp-accent-grad);
+  border: 1px solid var(--mp-accent-deep);
+  color: var(--mp-accent-ink);
+  text-shadow: 0 1px 0 rgba(205, 255, 232, 0.28);
+  box-shadow:
+    0 5px 12px -2px rgba(0, 0, 0, 0.8),
+    0 2px 0 #134c38,
+    inset 0 1px 0 rgba(190, 250, 224, 0.42),
+    inset 0 -1px 1px rgba(10, 56, 40, 0.55);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 80ms ease-out;
+}
+
+.hw-btn-emerald:hover,
+.mp-btn-accent:hover {
   filter: brightness(1.06);
+}
+
+.hw-btn-emerald:active,
+.mp-btn-accent:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.82),
+    0 0 0 #134c38,
+    inset 0 3px 6px rgba(5, 40, 28, 0.7);
+}
+
+/* Heavy Sliding Physical Segmented Switch Track & Thumb */
+.hw-switch-track {
+  position: relative;
+  background-color: #090c0b;
+  background-image: linear-gradient(180deg, #060908 0%, #0e1311 100%);
+  border: 1px solid #040605;
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.92),
+    inset 0 1px 2px rgba(0, 0, 0, 0.96),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.hw-switch-thumb {
+  background-image: linear-gradient(180deg, #323c38 0%, #222926 56%, #181d1b 100%);
+  border: 1px solid var(--mp-border-strong);
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.75);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-switch-thumb-gold {
+  background-image: var(--mp-gold-grad);
+  border: 1px solid #7d5d1e;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 245, 210, 0.6),
+    inset 0 -1px 1px rgba(92, 66, 15, 0.55);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-switch-thumb-emerald {
+  background-image: var(--mp-accent-grad);
+  border: 1px solid var(--mp-accent-deep);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(190, 250, 224, 0.42),
+    inset 0 -1px 1px rgba(10, 56, 40, 0.55);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Recessed Metallic Gauge Track */
+.hw-gauge-track {
+  background-color: #070a09;
+  border: 1px solid #040605;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hw-screw {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #55615c 0%, #232a27 65%, #111513 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .tabular-nums {
@@ -185,7 +542,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--mp-border);
+  background: var(--mp-border-strong);
   border-radius: 9999px;
 }
 
@@ -247,8 +604,19 @@
   .animate-drawer-in {
     animation: none;
   }
+  .hw-btn,
+  .hw-btn-gold,
+  .mp-btn-gold,
+  .hw-btn-emerald,
+  .mp-btn-accent,
+  .hw-switch-thumb,
+  .hw-switch-thumb-gold,
+  .hw-switch-thumb-emerald {
+    transition: none;
+  }
 }
 
+/* Crisp White A4 Print Override — strips all brushed metal & shadows */
 @media print {
   @page {
     size: A4 portrait;
@@ -276,9 +644,11 @@
   .print-surface,
   .print-surface * {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
     border-color: #cbd5e1 !important;
     box-shadow: none !important;
+    text-shadow: none !important;
   }
 
   .print-table {

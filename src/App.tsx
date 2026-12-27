@@ -23,12 +23,13 @@ import { HomeView } from './components/HomeView';
 import { MediaScanModal } from './components/MediaScanModal';
 import { MenuDrawer } from './components/MenuDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { RateWindowModal } from './components/RateWindowModal';
 import { ReminderModal } from './components/ReminderModal';
 import { SlipPreviewModal } from './components/SlipPreviewModal';
 import { SmartAIView } from './components/SmartAIView';
 import { BrandCircleLogo, SplashScreen } from './components/SplashScreen';
-import { getTodayISO } from './lib/formatters';
+import { formatDateDDMMYYYY, formatINR, formatSnf, getTodayISO } from './lib/formatters';
 import { speakWelcomeGreeting } from './lib/speech';
 import {
   clearAllLocalStorage,
@@ -49,9 +50,9 @@ import {
 } from './types';
 
 const THEME_META_COLOR: Record<ThemeId, string> = {
-  emerald: '#05110d',
-  sapphire: '#050c1a',
-  obsidian: '#09090a',
+  emerald: '#0f1211',
+  sapphire: '#0f1318',
+  obsidian: '#11100f',
 };
 
 interface EntryPrefill {
@@ -83,6 +84,12 @@ export default function App() {
   const [showClearModal, setShowClearModal] = useState(false);
   const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
   const [slipModal, setSlipModal] = useState<{ title: string; message: string } | null>(null);
+  const [homePdfPayload, setHomePdfPayload] = useState<{
+    monthLabel: string;
+    entries: MilkEntry[];
+    totalLiter: number;
+    totalAmount: number;
+  } | null>(null);
 
   // Entry Modal
   const [showEntryModal, setShowEntryModal] = useState(false);
@@ -371,40 +378,36 @@ export default function App() {
 
   return (
     <div className="min-h-dvh" style={{ color: 'var(--mp-text)' }}>
-      {/* Sticky Header matching reference video */}
+      {/* Machined Dark Metal Top Header */}
       <header
-        className="no-print sticky top-0 z-30 border-b backdrop-blur-md"
-        style={{ backgroundColor: 'var(--mp-header)', borderColor: 'var(--mp-border)' }}
+        className="no-print hw-bar sticky top-0 z-30 border-b"
+        style={{ borderColor: 'var(--mp-border)' }}
       >
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-3.5 sm:px-5">
-          {/* Brand Left */}
+        <div className="mx-auto flex h-[62px] max-w-5xl items-center justify-between gap-2 px-3 sm:px-5">
+          {/* Left: Embossed Metallic "MP Milk" Badge + Auto-Date Display */}
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="flex min-w-0 items-center gap-2.5 text-left focus:outline-none"
+            className="flex min-w-0 items-center gap-2 text-left focus:outline-none"
           >
-            <BrandCircleLogo size={38} />
+            <BrandCircleLogo size={36} />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="hw-badge inline-flex items-center rounded-md px-2 py-0.5">
                 <span
-                  className="truncate text-base font-extrabold tracking-tight"
-                  style={{ color: 'var(--mp-gold)' }}
+                  className="text-[13px] font-extrabold tracking-wide whitespace-nowrap sm:text-sm"
+                  style={{
+                    color: 'var(--mp-gold-bright)',
+                    textShadow: '0 1px 1px rgba(0,0,0,0.9)',
+                  }}
                 >
                   MP Milk
                 </span>
-                <span
-                  className="shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wide"
-                  style={{
-                    backgroundColor: 'var(--mp-accent-soft)',
-                    borderColor: 'var(--mp-accent)',
-                    color: 'var(--mp-accent)',
-                  }}
-                >
-                  Official
-                </span>
               </div>
-              <div className="truncate text-[11px]" style={{ color: 'var(--mp-muted)' }}>
-                {settings.farmer} · {settings.dairyName}
+              <div
+                className="mt-0.5 truncate font-mono text-[10px] font-semibold tracking-wider tabular-nums"
+                style={{ color: 'var(--mp-muted)' }}
+              >
+                {formatDateDDMMYYYY(getTodayISO())}
               </div>
             </div>
           </button>
@@ -433,18 +436,44 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right 3 Action Buttons: Bell, ₹, Gold ☰ */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Right: Recessed Sliding HI/EN Toggle Switch + Raised Metal Tool Keys */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Recessed Hindi / English Sliding Switch */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hi}
+              aria-label={hi ? 'Switch to English' : 'हिंदी में बदलें'}
+              onClick={handleToggleLang}
+              className="hw-switch-track relative flex h-9 w-[74px] shrink-0 items-center rounded-lg p-1 select-none"
+            >
+              <span
+                className="hw-switch-thumb-gold pointer-events-none absolute top-1 bottom-1 left-1 w-[32px] rounded-md"
+                style={{
+                  transform: hi ? 'translateX(0px)' : 'translateX(32px)',
+                }}
+                aria-hidden="true"
+              />
+              <span
+                className="relative z-10 flex w-1/2 items-center justify-center text-[11px] font-extrabold transition-colors"
+                style={{ color: hi ? 'var(--mp-gold-ink)' : 'var(--mp-muted)' }}
+              >
+                हि
+              </span>
+              <span
+                className="relative z-10 flex w-1/2 items-center justify-center font-mono text-[10px] font-bold transition-colors"
+                style={{ color: !hi ? 'var(--mp-gold-ink)' : 'var(--mp-muted)' }}
+              >
+                EN
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowReminderModal(true)}
               aria-label="Reminders"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border transition-colors hover:brightness-110"
-              style={{
-                backgroundColor: 'var(--mp-card)',
-                borderColor: 'var(--mp-border)',
-                color: 'var(--mp-gold)',
-              }}
+              className="hw-btn hidden h-9 w-9 items-center justify-center rounded-lg sm:flex"
+              style={{ color: 'var(--mp-gold)' }}
             >
               <Bell className="h-4 w-4" />
             </button>
@@ -452,12 +481,8 @@ export default function App() {
               type="button"
               onClick={() => setShowRateModal(true)}
               aria-label="Rate Window"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border transition-colors hover:brightness-110"
-              style={{
-                backgroundColor: 'var(--mp-card)',
-                borderColor: 'var(--mp-border)',
-                color: 'var(--mp-accent)',
-              }}
+              className="hw-btn flex h-9 w-9 items-center justify-center rounded-lg"
+              style={{ color: 'var(--mp-accent-hover)' }}
             >
               <IndianRupee className="h-4 w-4" />
             </button>
@@ -465,21 +490,25 @@ export default function App() {
               type="button"
               onClick={() => setShowMenu(true)}
               aria-label="Open Menu"
-              className="mp-btn-gold flex h-9 w-9 items-center justify-center rounded-xl shadow-md transition-transform active:scale-95"
+              className="hw-btn-gold flex h-9 w-9 items-center justify-center rounded-lg"
             >
-              <Menu className="h-5 w-5" strokeWidth={2.4} />
+              <Menu className="h-4.5 w-4.5" strokeWidth={2.5} />
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-5xl px-3.5 pt-4 pb-24 sm:px-5 lg:pt-6 lg:pb-10">
+      <main className="mx-auto max-w-5xl px-3 pt-4 pb-24 sm:px-5 lg:pt-6 lg:pb-10">
         {activeTab === 'home' && (
           <HomeView
             entries={entries}
             settings={settings}
-            onAddNew={() => handleOpenNewEntry()}
+            onSaveEntry={handleSaveEntry}
+            onEditEntry={handleEditEntry}
+            onPreviewSlip={(title, message) => setSlipModal({ title, message })}
+            onOpenPdf={(payload) => setHomePdfPayload(payload)}
+            onOpenCalendar={() => setShowCalendarModal(true)}
             onOpenHisab={() => setActiveTab('hisab')}
             onOpenAi={() => setShowAiModal(true)}
             onOpenScan={() => handleOpenScan()}
@@ -527,13 +556,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Exact 4-Tab Mobile Bottom Navigation */}
+      {/* Tactile 4-Tab Mobile Bottom Hardware Console Deck */}
       <nav
         aria-label="Bottom Navigation"
-        className="no-print pb-safe fixed right-0 bottom-0 left-0 z-30 border-t backdrop-blur-md lg:hidden"
-        style={{ backgroundColor: 'var(--mp-header)', borderColor: 'var(--mp-border)' }}
+        className="no-print pb-safe hw-bar-bottom fixed right-0 bottom-0 left-0 z-30 border-t lg:hidden"
+        style={{ borderColor: 'var(--mp-border)' }}
       >
-        <div className="grid h-16 grid-cols-4 items-center gap-1 px-2">
+        <div className="grid h-[62px] grid-cols-4 items-center gap-1.5 px-2.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -542,14 +571,16 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors"
+                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-all duration-[80ms] active:translate-y-[2px] ${
+                  active ? 'hw-well' : 'hover:bg-white/[0.03]'
+                }`}
                 style={{
-                  backgroundColor: active ? 'var(--mp-nav-active-bg)' : 'transparent',
-                  color: active ? 'var(--mp-gold)' : 'var(--mp-muted)',
+                  color: active ? 'var(--mp-gold-bright)' : 'var(--mp-muted)',
+                  borderColor: active ? 'var(--mp-gold-border)' : 'transparent',
                 }}
               >
-                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.9} />
-                <span className="max-w-full truncate text-[11px] font-semibold">
+                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.4 : 1.9} />
+                <span className="max-w-full truncate text-[10px] font-bold tracking-tight whitespace-nowrap">
                   {item.label}
                 </span>
               </button>
@@ -732,6 +763,59 @@ export default function App() {
           onClose={() => setSlipModal(null)}
           onNewSlip={() => handleOpenNewEntry()}
         />
+      )}
+
+      {/* Home A4 PDF Preview Modal & Print Table */}
+      {homePdfPayload && (
+        <PdfPreviewModal
+          monthLabel={homePdfPayload.monthLabel}
+          entries={homePdfPayload.entries}
+          totalLiter={homePdfPayload.totalLiter}
+          totalAmount={homePdfPayload.totalAmount}
+          settings={settings}
+          onClose={() => setHomePdfPayload(null)}
+          onPrint={() => window.print()}
+        />
+      )}
+
+      {activeTab === 'home' && homePdfPayload && (
+        <div className="print-only">
+          <h1 className="text-xl font-bold text-slate-900">MP Milk — 10-Day Dairy Report</h1>
+          <p className="mb-3 text-xs text-slate-700">
+            Kisan: <strong>{settings.farmer}</strong> · Period:{' '}
+            <strong>{homePdfPayload.monthLabel}</strong> · Total:{' '}
+            <strong>{homePdfPayload.totalLiter.toFixed(1)} L</strong> · Amount:{' '}
+            <strong>{formatINR(homePdfPayload.totalAmount)}</strong>
+          </p>
+          <table className="print-table text-xs">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Animal</th>
+                <th>Liter</th>
+                <th>Fat</th>
+                <th>SNF</th>
+                <th>Rate</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {homePdfPayload.entries.map((e) => (
+                <tr key={e.id}>
+                  <td>{e.date}</td>
+                  <td>{e.shift}</td>
+                  <td>{e.animal}</td>
+                  <td>{e.isHoliday ? 'Holiday' : e.liter.toFixed(2)}</td>
+                  <td>{e.isHoliday ? '-' : `${e.fat.toFixed(1)}%`}</td>
+                  <td>{e.isHoliday ? '-' : formatSnf(e.snf)}</td>
+                  <td>{e.isHoliday ? '-' : `₹${e.rate.toFixed(2)}`}</td>
+                  <td>{formatINR(e.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <OfflineIndicator lang={settings.lang} />

@@ -125,89 +125,127 @@ export function CalculatorView({ settings, onSendToEntry }: CalculatorViewProps)
           {hi ? 'लीटर + Fat व SNF → प्रति लीटर भाव और कुल रकम' : 'Liter + Fat & SNF → Rate & Total'}
         </p>
 
-        {/* Cow / Buffalo toggle */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2">
+        {/* Sliding Cow / Buffalo switch */}
+        <div
+          role="radiogroup"
+          aria-label={hi ? 'गाय या भैंस' : 'Cow or Buffalo'}
+          className="hw-switch-track relative mt-3.5 grid h-11 w-full grid-cols-2 rounded-xl p-1"
+        >
+          <span
+            aria-hidden="true"
+            className={`${
+              animal === 'Cow' ? 'hw-switch-thumb-emerald' : 'hw-switch-thumb-gold'
+            } pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg`}
+            style={{
+              transform: animal === 'Cow' ? 'translateX(0%)' : 'translateX(100%)',
+            }}
+          />
           {(['Cow', 'Buffalo'] as const).map((a) => {
             const active = animal === a;
             return (
               <button
                 key={a}
                 type="button"
+                role="radio"
+                aria-checked={active}
                 onClick={() => setAnimal(a)}
-                className="min-h-[42px] rounded-xl border text-xs font-bold transition-colors"
-                style={
-                  active
-                    ? { background: 'var(--mp-gold-grad)', color: 'var(--mp-gold-ink)', borderColor: 'transparent' }
-                    : { backgroundColor: 'var(--mp-input)', color: 'var(--mp-muted)', borderColor: 'var(--mp-border)' }
-                }
+                className="relative z-10 flex items-center justify-center rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors"
+                style={{
+                  color: active
+                    ? a === 'Cow'
+                      ? 'var(--mp-accent-ink)'
+                      : 'var(--mp-gold-ink)'
+                    : 'var(--mp-muted)',
+                }}
               >
-                {a === 'Cow' ? (hi ? 'गाय (Cow)' : 'Cow') : (hi ? 'भैंस (Buffalo)' : 'Buffalo')}
+                {a === 'Cow' ? (hi ? 'गाय (Cow)' : 'Cow') : hi ? 'भैंस (Buffalo)' : 'Buffalo'}
               </button>
             );
           })}
         </div>
 
-        {/* Inputs */}
+        {/* Recessed LCD Numeric Inputs */}
         <div className="mt-3.5 grid grid-cols-3 gap-2.5">
           <div>
             <label className="block text-[11px] font-medium" style={{ color: 'var(--mp-muted)' }}>
               {hi ? 'लीटर' : 'Liter'}
             </label>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={literStr}
-              onChange={(e) => setLiterStr(e.target.value)}
-              className="mp-input mt-1 min-h-[44px] w-full rounded-xl px-2.5 font-mono text-sm font-bold tabular-nums"
-            />
+            <div className="hw-lcd-input mt-1 flex min-h-[48px] items-center rounded-xl px-2.5">
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.1"
+                min="0"
+                value={literStr}
+                onChange={(e) => setLiterStr(e.target.value)}
+                className="w-full bg-transparent text-right font-mono text-base font-bold tabular-nums focus:outline-none"
+                style={{ color: '#e6f0ec' }}
+              />
+            </div>
           </div>
           <div>
             <label className="block text-[11px] font-medium" style={{ color: 'var(--mp-muted)' }}>
               Fat (%)
             </label>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={fatStr}
-              onChange={(e) => setFatStr(e.target.value)}
-              className="mp-input mt-1 min-h-[44px] w-full rounded-xl px-2.5 font-mono text-sm font-bold tabular-nums"
-            />
+            <div className="hw-lcd-input mt-1 flex min-h-[48px] items-center rounded-xl px-2.5">
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.1"
+                min="0"
+                value={fatStr}
+                onChange={(e) => setFatStr(e.target.value)}
+                className="w-full bg-transparent text-right font-mono text-base font-bold tabular-nums focus:outline-none"
+                style={{ color: '#e6f0ec' }}
+              />
+            </div>
           </div>
           <div>
             <label className="block text-[11px] font-medium" style={{ color: 'var(--mp-muted)' }}>
               SNF (%)
             </label>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={snfStr}
-              onChange={(e) => setSnfStr(e.target.value)}
-              className="mp-input mt-1 min-h-[44px] w-full rounded-xl px-2.5 font-mono text-sm font-bold tabular-nums"
-            />
+            <div className="hw-lcd-input mt-1 flex min-h-[48px] items-center rounded-xl px-2.5">
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.1"
+                min="0"
+                value={snfStr}
+                onChange={(e) => setSnfStr(e.target.value)}
+                className="w-full bg-transparent text-right font-mono text-base font-bold tabular-nums focus:outline-none"
+                style={{ color: '#e6f0ec' }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Result Box */}
+        {/* Backlit LCD Result Box */}
         <div
-          className="mt-3.5 grid grid-cols-2 gap-3 rounded-xl border p-3.5"
-          style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)' }}
+          className={`${animal === 'Cow' ? 'hw-lcd-emerald' : 'hw-lcd-amber'} mt-3.5 grid grid-cols-2 gap-3 rounded-xl p-3.5`}
         >
           <div>
-            <div className="text-[11px]" style={{ color: 'var(--mp-muted)' }}>
+            <div
+              className="text-[10px] font-semibold uppercase"
+              style={{
+                color: animal === 'Cow' ? 'var(--mp-lcd-emerald-sub)' : 'var(--mp-lcd-amber-sub)',
+              }}
+            >
               {hi ? 'प्रति लीटर भाव (Rate)' : 'Rate / Liter'}
             </div>
-            <div className="mt-0.5 font-mono text-xl font-bold tabular-nums" style={{ color: 'var(--mp-accent)' }}>
+            <div className="mt-0.5 font-mono text-xl font-bold tabular-nums">
               {formatINR(rateCalc.rate)}
             </div>
           </div>
-          <div>
-            <div className="text-[11px]" style={{ color: 'var(--mp-muted)' }}>
+          <div className="text-right">
+            <div
+              className="text-[10px] font-semibold uppercase"
+              style={{
+                color: animal === 'Cow' ? 'var(--mp-lcd-emerald-sub)' : 'var(--mp-lcd-amber-sub)',
+              }}
+            >
               {hi ? 'कुल मूल्य (Total)' : 'Total Amount'}
             </div>
-            <div className="mt-0.5 font-mono text-xl font-bold tabular-nums" style={{ color: 'var(--mp-gold)' }}>
+            <div className="mt-0.5 font-mono text-xl font-bold tabular-nums">
               {formatINR(totalAmount)}
             </div>
           </div>
@@ -248,10 +286,7 @@ export function CalculatorView({ settings, onSendToEntry }: CalculatorViewProps)
           </button>
         </div>
 
-        <div
-          className="mt-3 flex min-h-[60px] items-center justify-end overflow-x-auto rounded-xl border px-4 font-mono text-2xl font-bold tabular-nums"
-          style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)', color: 'var(--mp-text)' }}
-        >
+        <div className="hw-lcd-emerald mt-3 flex min-h-[64px] items-center justify-end overflow-x-auto rounded-xl px-4 font-mono text-2xl font-bold tracking-tight tabular-nums">
           {display}
         </div>
 
@@ -264,13 +299,15 @@ export function CalculatorView({ settings, onSendToEntry }: CalculatorViewProps)
                 key={k}
                 type="button"
                 onClick={() => handleKey(k)}
-                className="flex min-h-[50px] items-center justify-center rounded-xl border text-lg font-bold transition-transform active:scale-95"
+                className={`flex min-h-[52px] items-center justify-center rounded-xl text-lg font-bold ${
+                  isEq ? 'hw-btn-gold' : 'hw-btn'
+                }`}
                 style={
                   isEq
-                    ? { background: 'var(--mp-gold-grad)', color: 'var(--mp-gold-ink)', borderColor: 'transparent' }
+                    ? undefined
                     : isOp
-                    ? { backgroundColor: 'var(--mp-card-raised)', color: 'var(--mp-gold)', borderColor: 'var(--mp-border-strong)' }
-                    : { backgroundColor: 'var(--mp-input)', color: 'var(--mp-text)', borderColor: 'var(--mp-border)' }
+                    ? { color: 'var(--mp-gold-bright)' }
+                    : { color: 'var(--mp-chrome)' }
                 }
               >
                 {k}

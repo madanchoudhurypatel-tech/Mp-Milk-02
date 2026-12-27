@@ -208,10 +208,7 @@ export function AccountView({
         </div>
 
         {/* Info Rows */}
-        <div
-          className="mt-4 space-y-2 rounded-2xl border p-3.5 text-left text-xs"
-          style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)' }}
-        >
+        <div className="hw-well mt-4 space-y-2 rounded-2xl p-3.5 text-left text-xs">
           <div className="flex justify-between gap-2">
             <span style={{ color: 'var(--mp-muted)' }}>{hi ? 'ऐप पहचान (स्थायी):' : 'App Name:'}</span>
             <span className="font-bold" style={{ color: 'var(--mp-text)' }}>MP Milk</span>
@@ -274,8 +271,8 @@ export function AccountView({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border text-xs font-bold"
-              style={{ backgroundColor: 'var(--mp-card-raised)', borderColor: 'var(--mp-border-strong)', color: 'var(--mp-text)' }}
+              className="hw-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"
+              style={{ color: 'var(--mp-chrome)' }}
             >
               <Camera className="h-4 w-4" style={{ color: 'var(--mp-gold)' }} />
               <span>{hi ? 'अपनी फोटो और नाम बदलें' : 'Change Photo & Name'}</span>
@@ -293,10 +290,10 @@ export function AccountView({
             <button
               type="button"
               onClick={onExportBackup}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold"
-              style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)', color: 'var(--mp-text-soft)' }}
+              className="hw-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold"
+              style={{ color: 'var(--mp-text-soft)' }}
             >
-              <Download className="h-4 w-4" style={{ color: 'var(--mp-accent)' }} />
+              <Download className="h-4 w-4" style={{ color: 'var(--mp-accent-hover)' }} />
               <span>{hi ? 'बैकअप डाउनलोड (JSON)' : 'Download Backup (JSON)'}</span>
             </button>
 
@@ -326,14 +323,15 @@ export function AccountView({
                 key={th.id}
                 type="button"
                 onClick={() => onSaveSettings({ ...settings, theme: th.id })}
-                className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-bold"
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-bold ${
+                  active ? 'hw-well' : 'hw-btn'
+                }`}
                 style={{
-                  backgroundColor: active ? 'var(--mp-gold-soft)' : 'var(--mp-input)',
-                  borderColor: active ? 'var(--mp-gold)' : 'var(--mp-border)',
-                  color: active ? 'var(--mp-gold)' : 'var(--mp-muted)',
+                  borderColor: active ? 'var(--mp-gold-border)' : undefined,
+                  color: active ? 'var(--mp-gold-bright)' : 'var(--mp-muted)',
                 }}
               >
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: th.color }} />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: th.color }} />
                 <span className="truncate">{th.label}</span>
               </button>
             );

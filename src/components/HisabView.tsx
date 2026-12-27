@@ -154,7 +154,7 @@ export function HisabView({
           </span>
         </div>
 
-        {/* 10-Day Cycle Pills */}
+        {/* 10-Day Cycle Filter Tabs */}
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
           {([
             { id: 'all', label: `${hi ? 'सभी' : 'All'} (${entries.length})` },
@@ -169,12 +169,10 @@ export function HisabView({
                 key={item.id}
                 type="button"
                 onClick={() => applyCycle(item.id)}
-                className="min-h-[34px] shrink-0 rounded-full border px-3 text-xs font-bold transition-colors whitespace-nowrap"
-                style={
-                  active
-                    ? { background: 'var(--mp-gold-grad)', color: 'var(--mp-gold-ink)', borderColor: 'transparent' }
-                    : { backgroundColor: 'var(--mp-input)', color: 'var(--mp-muted)', borderColor: 'var(--mp-border)' }
-                }
+                className={`min-h-[36px] shrink-0 rounded-lg px-3 text-xs font-bold whitespace-nowrap ${
+                  active ? 'hw-btn-gold' : 'hw-btn'
+                }`}
+                style={active ? undefined : { color: 'var(--mp-muted)' }}
               >
                 {item.label}
               </button>
@@ -228,32 +226,29 @@ export function HisabView({
           </div>
         </div>
 
-        {/* Summary Inset Bar */}
-        <div
-          className="mt-3 grid grid-cols-2 gap-2 rounded-xl border p-3 sm:grid-cols-4"
-          style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)' }}
-        >
+        {/* Recessed LCD Summary Bar */}
+        <div className="hw-well mt-3 grid grid-cols-2 gap-2 rounded-xl p-3 sm:grid-cols-4">
           <div>
             <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'कुल दूध' : 'Total Milk'}</div>
-            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
               {summary.totalLiter.toFixed(1)} L
             </div>
           </div>
           <div>
             <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'गाय / भैंस' : 'Cow / Buf'}</div>
-            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
               {summary.cowL.toFixed(1)} / {summary.bufL.toFixed(1)}
             </div>
           </div>
           <div>
             <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'औसत Fat/SNF' : 'Avg Fat/SNF'}</div>
-            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
               {summary.avgFat.toFixed(1)}% / {summary.avgSnf > 0 ? `${summary.avgSnf.toFixed(1)}%` : 'N/A'}
             </div>
           </div>
           <div>
             <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'कुल रकम' : 'Total Amt'}</div>
-            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-gold)' }}>
+            <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-gold-bright)' }}>
               {formatINR(summary.totalAmount)}
             </div>
           </div>
@@ -264,7 +259,8 @@ export function HisabView({
           <button
             type="button"
             onClick={() => setShowPdfPreview(true)}
-            className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#e5f4ee] px-3 text-xs font-bold text-[#053322] transition-opacity hover:opacity-95 whitespace-nowrap"
+            className="hw-btn flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap"
+            style={{ color: 'var(--mp-gold-bright)' }}
           >
             <FileText className="h-4 w-4" />
             <span>{hi ? 'PDF रिपोर्ट' : 'PDF Report'}</span>
@@ -273,7 +269,7 @@ export function HisabView({
             href={getWhatsAppShareUrl(whatsappReportMsg)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mp-btn-accent flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap"
+            className="mp-btn-accent flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{hi ? 'WhatsApp रिपोर्ट' : 'WhatsApp'}</span>
@@ -288,13 +284,13 @@ export function HisabView({
           </button>
         </div>
 
-        {/* Quick View Shortcuts (Frame 00:07) */}
+        {/* Quick View Raised Keys */}
         <div className="mt-2.5 grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={onOpenCalendar}
-            className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-semibold whitespace-nowrap"
-            style={{ backgroundColor: 'var(--mp-card-raised)', borderColor: 'var(--mp-border)', color: 'var(--mp-accent)' }}
+            className="hw-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap"
+            style={{ color: 'var(--mp-accent-hover)' }}
           >
             <Calendar className="h-3.5 w-3.5" />
             <span>{hi ? 'कैलेंडर व्यू' : 'Calendar'}</span>
@@ -302,8 +298,8 @@ export function HisabView({
           <button
             type="button"
             onClick={onOpenGraph}
-            className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-semibold whitespace-nowrap"
-            style={{ backgroundColor: 'var(--mp-card-raised)', borderColor: 'var(--mp-border)', color: 'var(--mp-gold)' }}
+            className="hw-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap"
+            style={{ color: 'var(--mp-gold-bright)' }}
           >
             <BarChart3 className="h-3.5 w-3.5" />
             <span>{hi ? 'मासिक ग्राफ' : 'Graph'}</span>
@@ -311,8 +307,8 @@ export function HisabView({
           <button
             type="button"
             onClick={onOpenBulk}
-            className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-semibold whitespace-nowrap"
-            style={{ backgroundColor: 'var(--mp-card-raised)', borderColor: 'var(--mp-border)', color: 'var(--mp-text-soft)' }}
+            className="hw-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap"
+            style={{ color: 'var(--mp-chrome)' }}
           >
             <Layers className="h-3.5 w-3.5" />
             <span>{hi ? 'बल्क एंट्री' : 'Bulk Entry'}</span>
@@ -420,32 +416,29 @@ export function HisabView({
                   </div>
                 </div>
 
-                {/* Row 2: 4-col Inset Metrics Bar */}
-                <div
-                  className="mt-2.5 grid grid-cols-4 gap-2 rounded-xl border px-3 py-2 text-center"
-                  style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)' }}
-                >
+                {/* Row 2: 4-col Recessed Metrics Well */}
+                <div className="hw-well mt-2.5 grid grid-cols-4 gap-2 rounded-xl px-3 py-2 text-center">
                   <div>
                     <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'लीटर' : 'Liter'}</div>
-                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
                       {entry.liter.toFixed(1)} L
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>Fat</div>
-                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
                       {entry.fat.toFixed(1)}%
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>SNF</div>
-                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-text)' }}>
+                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-chrome)' }}>
                       {formatSnf(entry.snf)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px]" style={{ color: 'var(--mp-muted)' }}>{hi ? 'भाव/L' : 'Rate/L'}</div>
-                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-accent)' }}>
+                    <div className="font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--mp-accent-hover)' }}>
                       ₹{entry.rate.toFixed(2)}
                     </div>
                   </div>
@@ -480,11 +473,13 @@ export function HisabView({
                     <button
                       type="button"
                       onClick={() => onToggleVerify(entry.id)}
-                      className="flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors whitespace-nowrap"
+                      className={`flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap ${
+                        entry.verified ? 'hw-well' : 'hw-btn'
+                      }`}
                       style={
                         entry.verified
-                          ? { backgroundColor: 'var(--mp-accent-soft)', borderColor: 'var(--mp-accent)', color: 'var(--mp-accent)' }
-                          : { backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)', color: 'var(--mp-text-soft)' }
+                          ? { borderColor: 'var(--mp-accent)', color: 'var(--mp-accent-hover)' }
+                          : { color: 'var(--mp-text-soft)' }
                       }
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -499,7 +494,7 @@ export function HisabView({
                           slipMsg
                         )
                       }
-                      className="mp-btn-accent flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-lg px-3 text-xs font-bold whitespace-nowrap"
+                      className="mp-btn-accent flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-lg px-3 text-xs font-bold whitespace-nowrap"
                     >
                       <ReceiptText className="h-3.5 w-3.5" />
                       <span>{hi ? 'पर्ची' : 'Slip'}</span>
@@ -509,8 +504,8 @@ export function HisabView({
                       type="button"
                       onClick={() => onEditEntry(entry)}
                       aria-label="Edit"
-                      className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border"
-                      style={{ backgroundColor: 'var(--mp-input)', borderColor: 'var(--mp-border)', color: 'var(--mp-gold)' }}
+                      className="hw-btn flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg"
+                      style={{ color: 'var(--mp-gold-bright)' }}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -518,7 +513,7 @@ export function HisabView({
                       type="button"
                       onClick={() => setConfirmDeleteId(entry.id)}
                       aria-label="Delete"
-                      className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-red-500/35 bg-red-950/25 text-red-300"
+                      className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-red-500/35 bg-red-950/30 text-red-300 transition-transform duration-[80ms] active:translate-y-[2px]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
